@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unify Ghana | Buy & Sell</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="manifest" href="manifest.json" />
+<meta name="theme-color" content="#10b981" />
+<link rel="icon" href="icon.svg" type="image/svg+xml" />
+
+</head>
+<body>
+
+  <!-- Top Header -->
+  <header class="top-bar">
+    <div class="brand-row">
+      <div class="logo">Unify<span>GH</span></div>
+      <div class="top-icons">
+        <button class="icon-btn" id="savedQuickBtn" aria-label="Saved">♡</button>
+        <button class="icon-btn" id="profileQuickBtn" aria-label="Account">👤</button>
+      </div>
+    </div>
+
+    <!-- Location & Search Card -->
+    <div class="search-box-card">
+      <div class="location-row">
+        <span class="loc-label">📍 Location</span>
+        <select id="locationFilter" aria-label="Filter by Ghana Location">
+          <option value="All">All Ghana</option>
+          <option value="Winneba">Winneba</option>
+          <option value="Accra">Accra</option>
+          <option value="Kumasi">Kumasi</option>
+          <option value="Cape Coast">Cape Coast</option>
+          <option value="Ajumako">Ajumako</option>
+        </select>
+      </div>
+      <div class="search-input-wrap">
+        <span class="search-icon">🔍</span>
+        <input 
+          type="text" 
+          id="searchInput" 
+          placeholder="Search phones, hostels, digital items..." 
+        />
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Explore Categories (4x2 Grid) -->
+    <section class="section-block">
+      <div class="section-head">
+        <h3>Explore categories</h3>
+        <span class="view-all" id="resetCatBtn">Show all</span>
+      </div>
+      <div class="category-grid" id="categoryGrid">
+        <button class="cat-card" data-cat="Phones & PCs">
+          <span class="cat-icon">📱</span>
+          <span>Phones & PCs</span>
+        </button>
+        <button class="cat-card" data-cat="Fashion">
+          <span class="cat-icon">👕</span>
+          <span>Fashion</span>
+        </button>
+        <button class="cat-card" data-cat="Hostels">
+          <span class="cat-icon">🏠</span>
+          <span>Hostels</span>
+        </button>
+        <button class="cat-card" data-cat="Digital Items">
+          <span class="cat-icon">🎮</span>
+          <span>Digital</span>
+        </button>
+        <button class="cat-card" data-cat="Vehicles">
+          <span class="cat-icon">🚗</span>
+          <span>Vehicles</span>
+        </button>
+        <button class="cat-card" data-cat="Furniture">
+          <span class="cat-icon">🛋️</span>
+          <span>Furniture</span>
+        </button>
+        <button class="cat-card" data-cat="Services">
+          <span class="cat-icon">💼</span>
+          <span>Services</span>
+        </button>
+        <button class="cat-card active" data-cat="All">
+          <span class="cat-icon">⊞</span>
+          <span>All Items</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Green Post Ad Banner -->
+    <section class="sell-banner" id="bannerPostBtn">
+      <h3>Have something to sell?</h3>
+      <p>Reach buyers in Winneba, Accra, Kumasi & across Ghana.</p>
+      <div class="sell-cta">
+        <span>Post an advert</span>
+        <span class="plus-circle">+</span>
+      </div>
+    </section>
+
+    <!-- Feed Header -->
+    <section class="section-block">
+      <div class="section-head">
+        <h3 id="feedTitle">Fresh recommendations</h3>
+        <span id="itemCount" class="muted-count">0 items</span>
+      </div>
+      <div id="productGrid" class="product-grid"></div>
+    </section>
+  </main>
+
+  <!-- Sticky Bottom Navigation Bar -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-tab="home">
+      <span class="nav-icon">🏠</span>
+      <span>Home</span>
+    </button>
+    <button class="nav-item" data-tab="saved">
+      <span class="nav-icon">♡</span>
+      <span>Saved</span>
+    </button>
+    <button class="nav-item sell-nav" id="navPostBtn">
+      <span class="nav-icon">⊕</span>
+      <span>Sell</span>
+    </button>
+    <button class="nav-item" data-tab="messages">
+      <span class="nav-icon">💬</span>
+      <span>Messages</span>
+    </button>
+    <button class="nav-item" data-tab="account">
+      <span class="nav-icon">👤</span>
+      <span>Account</span>
+    </button>
+  </nav>
+
+  <!-- Item Details & Reviews Modal -->
+  <div id="detailModal" class="modal-overlay hidden">
+    <div class="modal-sheet">
+      <div class="modal-top">
+        <span id="modalCategory" class="card-badge" style="position:static;">Category</span>
+        <button id="closeDetailBtn" class="close-modal-btn">✕</button>
+      </div>
+      <div id="modalMedia" class="modal-media"></div>
+      <div class="modal-price" id="modalPrice">GH₵ 0</div>
+      <h2 id="modalTitle" class="modal-title">Item Title</h2>
+      <p id="modalLocSeller" class="modal-sub">📍 Location • Seller</p>
+      <p id="modalDesc" class="modal-desc">Description goes here.</p>
+
+      <a id="whatsappBtn" href="#" target="_blank" class="whatsapp-cta">
+        💬 Chat Seller on WhatsApp
+      </a>
+
+      <div class="reviews-box">
+        <h4>Buyer Reviews (<span id="reviewCount">0</span>)</h4>
+        <div id="reviewsList" class="reviews-list"></div>
+
+        <form id="reviewForm" class="review-form">
+          <div class="review-row">
+            <input type="text" id="reviewerName" placeholder="Your name" required />
+            <select id="reviewStars">
+              <option value="5">⭐⭐⭐⭐⭐ (5)</option>
+              <option value="4">⭐⭐⭐⭐ (4)</option>
+              <option value="3">⭐⭐⭐ (3)</option>
+            </select>
+          </div>
+          <input type="text" id="reviewText" placeholder="Write a quick review..." required />
+          <button type="submit" class="submit-review-btn">Post Review</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Post an Advert Modal (with Real Photo Upload) -->
+  <div id="postModal" class="modal-overlay hidden">
+    <div class="modal-sheet">
+      <div class="modal-top">
+        <h3 style="font-size:1.05rem;">Post an Advert</h3>
+        <button id="closePostBtn" class="close-modal-btn">✕</button>
+      </div>
+
+      <form id="postAdForm" class="review-form">
+        <label class="photo-upload-box" for="adPhotoInput">
+          <img id="photoPreview" class="hidden" alt="Preview" />
+          <div id="photoPlaceholder">
+            <span style="font-size:1.8rem;">📷</span>
+            <p style="font-size:0.82rem; color:#9ca3af; margin-top:4px;">Tap to upload real photo from gallery/camera</p>
+          </div>
+        </label>
+        <input type="file" id="adPhotoInput" accept="image/*" class="hidden" />
+
+        <input type="text" id="adTitle" placeholder="Item or Hostel Title (e.g., 1-in-1 Room Winneba)" required />
+
+        <div class="review-row">
+          <input type="number" id="adPrice" placeholder="Price (GH₵)" min="1" required />
+          <select id="adPriceNote">
+            <option value="">One-time price</option>
+            <option value="/ semester">/ semester</option>
+            <option value="/ month">/ month</option>
+            <option value="Negotiable">Negotiable</option>
+          </select>
+        </div>
+
+        <div class="review-row">
+          <select id="adCategory">
+            <option value="Hostels">🏠 Hostels</option>
+            <option value="Digital Items">🎮 Digital Items</option>
+            <option value="Phones & PCs">📱 Phones & PCs</option>
+            <option value="Fashion">👕 Fashion</option>
+            <option value="Vehicles">🚗 Vehicles</option>
+            <option value="Furniture">🛋️ Furniture</option>
+            <option value="Services">💼 Services</option>
+          </select>
+
+          <select id="adLocation">
+            <option value="Winneba">📍 Winneba</option>
+            <option value="Accra">📍 Accra</option>
+            <option value="Kumasi">📍 Kumasi</option>
+            <option value="Cape Coast">📍 Cape Coast</option>
+            <option value="Ajumako">📍 Ajumako</option>
+          </select>
+        </div>
+
+        <div class="review-row">
+          <input type="text" id="adSeller" placeholder="Your Name / Shop Name" required />
+          <input type="tel" id="adWhatsapp" placeholder="WhatsApp (e.g. 0241234567)" required />
+        </div>
+
+        <input type="text" id="adDesc" placeholder="Short description (condition, campus distance, features...)" required />
+
+        <button type="submit" class="submit-review-btn" style="padding:13px; font-size:0.95rem;">
+          🚀 Publish Advert Now
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Seller Account & My Adverts Modal -->
+  <div id="accountModal" class="modal-overlay hidden">
+    <div class="modal-sheet">
+      <div class="modal-top">
+        <h3 style="font-size:1.05rem;">👤 My Seller Account</h3>
+        <button id="closeAccountBtn" class="close-modal-btn">✕</button>
+      </div>
+
+      <div class="account-summary-card">
+        <div>
+          <div style="font-weight:700; font-size:0.95rem;">Unify Ghana Seller</div>
+          <div style="font-size:0.78rem; color:#9ca3af;">Manage your posted adverts on this device</div>
+        </div>
+        <span id="myAdCountBadge" class="card-badge" style="position:static;">0 Ads</span>
+      </div>
+
+      <h4 style="font-size:0.9rem; margin:14px 0 8px;">My Posted Adverts</h4>
+      <div id="myAdsList" class="reviews-list"></div>
+    </div>
+  </div>
+  <!-- Messages & Recent WhatsApp Chats Modal -->
+  <div id="messagesModal" class="modal-overlay hidden">
+    <div class="modal-sheet">
+      <div class="modal-top">
+        <h3 style="font-size:1.05rem;">💬 Messages & WhatsApp Chats</h3>
+        <button id="closeMessagesBtn" class="close-modal-btn">✕</button>
+      </div>
+
+      <p style="font-size:0.8rem; color:#9ca3af; margin-bottom:12px;">
+        Sellers you contacted on WhatsApp appear here for quick follow-up.
+      </p>
+
+      <div id="chatHistoryList" class="reviews-list"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
