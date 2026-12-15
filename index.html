@@ -239,23 +239,76 @@
   </div>
 
   <!-- Seller Account & My Adverts Modal -->
+  <!-- Modern Seller Account & Settings Dashboard -->
   <div id="accountModal" class="modal-overlay hidden">
     <div class="modal-sheet">
       <div class="modal-top">
-        <h3 style="font-size:1.05rem;">👤 My Seller Account</h3>
+        <h3 style="font-size:1.05rem;">Account &amp; Settings</h3>
         <button id="closeAccountBtn" class="close-modal">✕</button>
       </div>
 
-      <div class="account-summary-card">
-        <div>
-          <div id="accountUserName" style="font-weight:700; font-size:0.95rem;">Guest Seller</div>
-          <div id="accountUserSub" style="font-size:0.78rem; color:#9ca3af;">Sign in to sync your ads across devices</div>
+      <!-- Profile Hero Card -->
+      <div style="display:flex; align-items:center; gap:12px; background:#181b20; padding:14px; border-radius:16px; border:1px solid #262b34;">
+        <div id="accountAvatar" style="width:48px; height:48px; border-radius:50%; background:linear-gradient(135deg,#059669,#064e3b); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:1.2rem; color:#fff; flex-shrink:0;">
+          U
+        </div>
+        <div style="flex:1; min-width:0;">
+          <div id="accountUserName" style="font-weight:700; font-size:0.98rem; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Guest Seller</div>
+          <div id="accountUserSub" style="font-size:0.78rem; color:#9ca3af; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Sign in with Google or Email</div>
         </div>
         <span id="myAdCountBadge" class="card-badge">0 ads</span>
       </div>
 
-          <div style="display:flex; gap:8px; margin-top:10px;">
-        <button id="accountLoginBtn" class="submit-review-btn" style="flex:1;">🔐 Sign In / Switch Account</button>
+      <!-- Quick Stats Row -->
+      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:10px;">
+        <div style="background:#181b20; padding:10px; border-radius:12px; text-align:center; border:1px solid #262b34;">
+          <div id="statAdsCount" style="font-weight:800; font-size:1rem; color:#34d399;">0</div>
+          <div style="font-size:0.72rem; color:#9ca3af;">My Ads</div>
+        </div>
+        <div style="background:#181b20; padding:10px; border-radius:12px; text-align:center; border:1px solid #262b34;">
+          <div id="statSavedCount" style="font-weight:800; font-size:1rem; color:#34d399;">0</div>
+          <div style="font-size:0.72rem; color:#9ca3af;">Saved</div>
+        </div>
+        <div style="background:#181b20; padding:10px; border-radius:12px; text-align:center; border:1px solid #262b34;">
+          <div id="statChatsCount" style="font-weight:800; font-size:1rem; color:#34d399;">0</div>
+          <div style="font-size:0.72rem; color:#9ca3af;">Chats</div>
+        </div>
+      </div>
+
+      <!-- Appearance & App Settings -->
+      <div style="background:#181b20; padding:12px 14px; border-radius:16px; border:1px solid #262b34; margin-top:12px; display:flex; flex-direction:column; gap:12px;">
+        <div style="font-size:0.8rem; font-weight:700; color:#9ca3af; text-transform:uppercase; letter-spacing:0.5px;">Preferences &amp; Theme</div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-size:0.86rem;">🎨 App Theme</span>
+          <select id="themeSelect" style="background:#232730; color:#fff; border:1px solid #323744; border-radius:10px; padding:6px 10px; font-size:0.82rem;">
+            <option value="emerald">Dark Emerald (Default)</option>
+            <option value="amoled">AMOLED Pitch Black</option>
+            <option value="ocean">Midnight Ocean</option>
+          </select>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-size:0.86rem;">📍 Default City</span>
+          <select id="defaultCitySelect" style="background:#232730; color:#fff; border:1px solid #323744; border-radius:10px; padding:6px 10px; font-size:0.82rem;">
+            <option value="All">All Ghana</option>
+            <option value="Winneba">Winneba</option>
+            <option value="Accra">Accra</option>
+            <option value="Kumasi">Kumasi</option>
+            <option value="Cape Coast">Cape Coast</option>
+            <option value="Ajumako">Ajumako</option>
+          </select>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-size:0.86rem;">🔔 Live Drop Alerts</span>
+          <input type="checkbox" id="notifToggle" checked style="width:18px; height:18px; accent-color:#059669;" />
+        </div>
+      </div>
+
+      <!-- Account Actions -->
+      <div style="display:flex; gap:8px; margin-top:12px;">
+        <button id="accountLoginBtn" class="submit-review-btn" style="flex:1; background:#059669; color:#fff;">🔄 Switch Account</button>
         <button id="logoutBtn" class="delete-ad-btn hidden" style="padding:10px 14px;">Sign Out</button>
       </div>
 
@@ -263,6 +316,7 @@
       <div id="myAdsList" class="reviews-list"></div>
     </div>
   </div>
+
 
   <!-- Messages & Recent WhatsApp Chats Modal -->
   <div id="messagesModal" class="modal-overlay hidden">

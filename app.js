@@ -762,45 +762,111 @@ if (guestBrowseBtn) {
   guestBrowseBtn.addEventListener("click", () => authModal.classList.add("hidden"));
 }
 
-if (window.auth && window.db) {
-  window.auth.getRedirectResult().then((res) => {
-    if (res && res.user) {
-      authModal.classList.add("hidden");
-      pushNotification("Welcome to Unify GH!", "Signed in with Google.");
-    }
-  }).catch((err) => {
-    authStatusMsg.textContent = err.message;
-  });
+// Modern Theme, City & Settings Controls
+const themeSelect = document.getElementById("themeSelect");
+const defaultCitySelect = document.getElementById("defaultCitySelect");
+const notifToggle = document.getElementById("notifToggle");
 
+function applyAppTheme(theme) {
+  if (theme === "amoled") {
+    document.body.style.background = "#000000";
+    document.documentElement.style.setProperty("--bg", "#000000");
+    document.documentElement.style.setProperty("--card", "#0a0a0a");
+  } else if (theme === "ocean") {
+    document.body.style.background = "#0b1120";
+    document.documentElement.style.setProperty("--bg", "#0b1120");
+    document.documentElement.style.setProperty("--card", "#111827");
+  } else {
+    document.body.style.background = "";
+    document.documentElement.style.removeProperty("--bg");
+    document.documentElement.style.removeProperty("--card");
+  }
+}
+
+const savedTheme = localStorage.getItem("unify_theme") || "emerald";
+applyAppTheme(savedTheme);
+if (themeSelect) {
+  themeSelect.value = savedTheme;
+  themeSelect.addEventListener("change", (e) => {
+    localStorage.setItem("unify_theme", e.target.value);
+    applyAppTheme(e.target.value);
+  });
+}
+
+const savedCity = localStorage.getItem("unify_default_city") || "All";
+if (savedCity !== "All" && locationFilter) {
+  selectedLocation = savedCity;
+  locationFilter.value = savedCity;
+}
+if (defaultCitySelect) {
+  defaultCitySelect.value = savedCity;
+  defaultCitySelect.addEventListener("change", (e) => {
+    localStorage.setItem("unify_default_city", e.target.value);
+    selectedLocation = e.target.value;
+    if (locationFilter) locationFilter.value = e.target.value;
+    renderListings();
+  });
+}
+
+if (notifToggle) {
+  notifToggle.checked = localStorage.getItem("unify_notif_enabled") !== "false";
+  notifToggle.addEventListener("change", (e) => {
+    localStorage.setItem("unify_notif_enabled", e.target.checked ? "true" : "false");
+  });
+}
+
+function updateAccountStats() {
+  const allUserAds = window.db ? cloudListings : localUserListings;
+  const myAdsCount = currentUser
+    ? allUserAds.filter((a) => a.ownerUid === currentUser.uid).length
+    : allUserAds.length;
+  const statAds = document.getElementById("statAdsCount");
+  const statSaved = document.getElementById("statSavedCount");
+  const statChats = document.getElementById("statChatsCount");
+  if (statAds) statAds.textContent = myAdsCount;
+  if (statSaved) statSaved.textContent = savedIds.length;
+  if (statChats) statChats.textContent = chatHistory.length;
+}
+
+if (window.auth && window.db) {
   window.auth.onAuthStateChanged((user) => {
     currentUser = user;
+    const avatarEl = document.getElementById("accountAvatar");
     if (user) {
       authModal.classList.add("hidden");
       const label = user.displayName || (user.email ? user.email.split("@").shift() : "Seller");
       authQuickBtn.textContent = "✓ " + label.split(" ").shift();
       accountUserName.textContent = label;
       accountUserSub.textContent = user.email || "Verified Unify Member";
+      if (avatarEl) avatarEl.textContent = label.charAt(0).toUpperCase();
       logoutBtn.classList.remove("hidden");
       accountLoginBtn.textContent = "🔄 Switch Account";
     } else {
       authQuickBtn.textContent = "Sign In";
       accountUserName.textContent = "Guest Seller";
       accountUserSub.textContent = "Sign in with Google or Email";
+      if (avatarEl) avatarEl.textContent = "U";
       logoutBtn.classList.add("hidden");
       accountLoginBtn.textContent = "🔐 Sign In";
     }
     renderMyAds();
+    updateAccountStats();
   });
 
   googleSignInBtn.addEventListener("click", async () => {
     try {
-      authStatusMsg.textContent = "Redirecting to Google...";
+      authStatusMsg.textContent = "Opening Google account chooser...";
       const provider = new firebase.auth.GoogleAuthProvider();
-      await window.auth.signInWithRedirect(provider);
+      provider.setCustomParameters({ prompt: "select_account" });
+      await window.auth.signInWithPopup(provider);
+      authModal.classList.add("hidden");
+      resetWelcomeSheet();
+      pushNotification("Welcome to Unify GH!", "Signed in with Google.");
     } catch (err) {
       authStatusMsg.textContent = err.message;
     }
   });
+
 
   if (emailSubmitBtn) {
     emailSubmitBtn.addEventListener("click", async () => {
