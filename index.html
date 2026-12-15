@@ -278,43 +278,54 @@
     </div>
   </div>
 
-  <!-- Dark-Emerald Full-Screen Welcome & Sign In Screen -->
-  <div id="authModal" class="modal-overlay" style="padding:0; background:linear-gradient(180deg, #065f46 0%, #022c22 100%); flex-direction:column; justify-content:space-between; align-items:stretch;">
+  <!-- Zoom-Style 3-Button Welcome & Auth Screen with Live Animated U -->
+  <style>
+    @keyframes unifyPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.45); }
+      50% { transform: scale(1.06); box-shadow: 0 0 28px 8px rgba(52, 211, 153, 0.25); }
+    }
+  </style>
+  <div id="authModal" class="modal-overlay" style="padding:0; background:linear-gradient(180deg, #064e3b 0%, #022c22 100%); flex-direction:column; justify-content:space-between; align-items:stretch;">
     <div style="flex:1; display:flex; flex-direction:column; justify-content:center; align-items:center; padding:24px; position:relative;">
       <button id="closeAuthBtn" class="close-modal" style="position:absolute; top:18px; right:18px; background:rgba(0,0,0,0.35); color:#fff; border:none;">✕</button>
-      <div style="font-size:2.5rem; font-weight:800; color:#ffffff; letter-spacing:-1px;">Unify<span style="color:#34d399;">GH</span></div>
-      <p style="color:#a7f3d0; font-size:0.88rem; margin-top:4px; font-weight:500;">Ghana's Student &amp; Local Marketplace</p>
+      <div style="width:74px; height:74px; border-radius:22px; background:linear-gradient(135deg, #10b981, #047857); display:flex; align-items:center; justify-content:center; font-size:2.4rem; font-weight:900; color:#ffffff; margin-bottom:14px; animation:unifyPulse 2.4s infinite ease-in-out; border:2px solid rgba(167,243,208,0.4);">
+        U
+      </div>
+      <div style="font-size:2.3rem; font-weight:800; color:#ffffff; letter-spacing:-1px;">Unify<span style="color:#34d399;">GH</span></div>
+      <p style="color:#a7f3d0; font-size:0.86rem; margin-top:4px; font-weight:500;">Ghana's Student &amp; Local Marketplace</p>
     </div>
 
-    <div style="background:#111317; border-top-left-radius:26px; border-top-right-radius:26px; padding:26px 20px 30px; box-shadow:0 -10px 30px rgba(0,0,0,0.55); border-top:1px solid #1f2937;">
-      <h2 style="text-align:center; font-size:1.3rem; font-weight:700; color:#ffffff; margin-bottom:4px;">Welcome</h2>
-      <p style="text-align:center; font-size:0.84rem; color:#9ca3af; margin-bottom:18px;">Sign in to buy, sell &amp; chat across Ghana</p>
+    <div style="background:#121316; border-top-left-radius:26px; border-top-right-radius:26px; padding:28px 20px 32px; box-shadow:0 -10px 30px rgba(0,0,0,0.6);">
+      <h2 id="authSheetTitle" style="text-align:center; font-size:1.3rem; font-weight:700; color:#ffffff; margin-bottom:4px;">Welcome</h2>
+      <p id="authSheetSub" style="text-align:center; font-size:0.84rem; color:#9ca3af; margin-bottom:20px;">Get started with your account</p>
 
-      <button id="googleSignInBtn" class="submit-review-btn" style="width:100%; background:#059669; color:#ffffff; font-weight:700; padding:13px; border-radius:12px; font-size:0.95rem; margin-bottom:10px;">
-        G &nbsp; Continue with Google
-      </button>
-
-      <div id="phoneStep1" class="review-form" style="margin-top:8px;">
-        <div class="review-row" style="gap:8px;">
-          <span style="padding:11px 12px; background:#1f242d; border-radius:12px; font-weight:700; color:#34d399; font-size:0.9rem;">+233</span>
-          <input type="tel" id="ghPhoneInput" placeholder="24 123 4567" style="flex:1; background:#1f242d; border:1px solid #2d3440; border-radius:12px; padding:11px; color:#fff;" />
-        </div>
-        <div id="recaptcha-container" style="margin:6px 0;"></div>
-        <button type="button" id="sendOtpBtn" class="submit-review-btn" style="width:100%; background:#1f242d; color:#34d399; font-weight:600; padding:12px; border-radius:12px; border:1px solid #2d3440;">
-          Sign in with Phone SMS
+      <!-- Step A: Clean 3-Button Welcome View -->
+      <div id="welcomeChoicesView" style="display:flex; flex-direction:column; gap:10px;">
+        <button type="button" id="openSignInBtn" style="width:100%; background:#059669; color:#ffffff; font-weight:700; padding:14px; border-radius:14px; border:none; font-size:0.95rem; cursor:pointer;">
+          Sign in
+        </button>
+        <button type="button" id="openSignUpBtn" style="width:100%; background:#1f2229; color:#34d399; font-weight:700; padding:14px; border-radius:14px; border:none; font-size:0.95rem; cursor:pointer;">
+          Sign up
+        </button>
+        <button type="button" id="guestBrowseBtn" style="width:100%; background:#1f2229; color:#34d399; font-weight:600; padding:14px; border-radius:14px; border:none; font-size:0.95rem; cursor:pointer;">
+          Browse as guest
         </button>
       </div>
 
-      <div id="phoneStep2" class="review-form hidden" style="margin-top:10px;">
-        <input type="text" id="otpCodeInput" placeholder="Enter 6-digit SMS code" maxlength="6" style="background:#1f242d; border:1px solid #059669; border-radius:12px; padding:11px; color:#fff; text-align:center; letter-spacing:3px; font-weight:700;" />
-        <button type="button" id="verifyOtpBtn" class="submit-review-btn" style="width:100%; background:#059669; color:#ffffff; font-weight:700; padding:12px; border-radius:12px;">
-          Verify &amp; Login
+      <!-- Step B: Google + Email Form (Revealed on Sign in / Sign up tap) -->
+      <div id="emailAuthView" class="hidden" style="display:none; flex-direction:column; gap:10px;">
+        <button type="button" id="googleSignInBtn" style="width:100%; background:#059669; color:#ffffff; font-weight:700; padding:13px; border-radius:12px; border:none; font-size:0.95rem; cursor:pointer;">
+          G &nbsp; Continue with Google
+        </button>
+        <input type="email" id="authEmailInput" placeholder="Email address" style="background:#1f2229; border:1px solid #323642; border-radius:12px; padding:12px; color:#fff;" />
+        <input type="password" id="authPassInput" placeholder="Password (min 6 characters)" style="background:#1f2229; border:1px solid #323642; border-radius:12px; padding:12px; color:#fff;" />
+        <button type="button" id="emailSubmitBtn" style="width:100%; background:#059669; color:#ffffff; font-weight:700; padding:13px; border-radius:12px; border:none; font-size:0.95rem; cursor:pointer;">
+          Sign in
+        </button>
+        <button type="button" id="backToWelcomeBtn" style="width:100%; background:#1f2229; color:#9ca3af; font-weight:600; padding:11px; border-radius:12px; border:none; font-size:0.86rem; cursor:pointer;">
+          ← Back
         </button>
       </div>
-
-      <button type="button" id="guestBrowseBtn" style="width:100%; background:#1f242d; color:#9ca3af; font-weight:600; padding:12px; border-radius:12px; border:none; margin-top:10px; font-size:0.88rem;">
-        Browse Marketplace as Guest
-      </button>
 
       <p id="authStatusMsg" style="font-size:0.78rem; color:#34d399; margin-top:10px; text-align:center;"></p>
     </div>

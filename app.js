@@ -705,9 +705,58 @@ if (accountLoginBtn) {
     authModal.classList.remove("hidden");
   });
 }
+
+function resetWelcomeSheet() {
+  const welcomeView = document.getElementById("welcomeChoicesView");
+  const emailView = document.getElementById("emailAuthView");
+  const titleEl = document.getElementById("authSheetTitle");
+  const subEl = document.getElementById("authSheetSub");
+  if (welcomeView) welcomeView.style.display = "flex";
+  if (emailView) emailView.style.display = "none";
+  if (titleEl) titleEl.textContent = "Welcome";
+  if (subEl) subEl.textContent = "Get started with your account";
+  authStatusMsg.textContent = "";
+}
+
+let isSignUpMode = false;
+
+const openSignInBtn = document.getElementById("openSignInBtn");
+const openSignUpBtn = document.getElementById("openSignUpBtn");
+const backToWelcomeBtn = document.getElementById("backToWelcomeBtn");
+const emailSubmitBtn = document.getElementById("emailSubmitBtn");
+
+if (openSignInBtn) {
+  openSignInBtn.addEventListener("click", () => {
+    isSignUpMode = false;
+    document.getElementById("welcomeChoicesView").style.display = "none";
+    document.getElementById("emailAuthView").style.display = "flex";
+    document.getElementById("authSheetTitle").textContent = "Sign in";
+    document.getElementById("authSheetSub").textContent = "Welcome back to Unify GH";
+    if (emailSubmitBtn) emailSubmitBtn.textContent = "Sign in";
+    authStatusMsg.textContent = "";
+  });
+}
+
+if (openSignUpBtn) {
+  openSignUpBtn.addEventListener("click", () => {
+    isSignUpMode = true;
+    document.getElementById("welcomeChoicesView").style.display = "none";
+    document.getElementById("emailAuthView").style.display = "flex";
+    document.getElementById("authSheetTitle").textContent = "Create Account";
+    document.getElementById("authSheetSub").textContent = "Join buyers & sellers across Ghana";
+    if (emailSubmitBtn) emailSubmitBtn.textContent = "Create Account";
+    authStatusMsg.textContent = "";
+  });
+}
+
+if (backToWelcomeBtn) {
+  backToWelcomeBtn.addEventListener("click", resetWelcomeSheet);
+}
+
 if (closeAuthBtn) {
   closeAuthBtn.addEventListener("click", () => authModal.classList.add("hidden"));
 }
+
 const guestBrowseBtn = document.getElementById("guestBrowseBtn");
 if (guestBrowseBtn) {
   guestBrowseBtn.addEventListener("click", () => authModal.classList.add("hidden"));
@@ -727,16 +776,16 @@ if (window.auth && window.db) {
     currentUser = user;
     if (user) {
       authModal.classList.add("hidden");
-      const label = user.displayName || user.phoneNumber || "Seller";
+      const label = user.displayName || (user.email ? user.email.split("@").shift() : "Seller");
       authQuickBtn.textContent = "✓ " + label.split(" ").shift();
       accountUserName.textContent = label;
-      accountUserSub.textContent = user.email || user.phoneNumber || "Verified Unify Member";
+      accountUserSub.textContent = user.email || "Verified Unify Member";
       logoutBtn.classList.remove("hidden");
       accountLoginBtn.textContent = "🔄 Switch Account";
     } else {
       authQuickBtn.textContent = "Sign In";
       accountUserName.textContent = "Guest Seller";
-      accountUserSub.textContent = "Sign in with Google or +233 phone";
+      accountUserSub.textContent = "Sign in with Google or Email";
       logoutBtn.classList.add("hidden");
       accountLoginBtn.textContent = "🔐 Sign In";
     }
@@ -753,51 +802,39 @@ if (window.auth && window.db) {
     }
   });
 
-
-  sendOtpBtn.addEventListener("click", async () => {
-    let raw = ghPhoneInput.value.trim().replace(/\s+/g, "");
-    if (raw.startsWith("0")) raw = raw.slice(1);
-    if (raw.length < 9) {
-      authStatusMsg.textContent = "Enter a valid 9-digit Ghana number (e.g. 241234567).";
-      return;
-    }
-    const fullPhone = "+233" + raw;
-
-    try {
-      authStatusMsg.textContent = "Verifying reCAPTCHA & sending SMS...";
-      if (!recaptchaVerifier) {
-        recaptchaVerifier = new firebase.auth.RecaptchaVerifier("recaptcha-container", {
-          size: "normal"
-        });
+  if (emailSubmitBtn) {
+    emailSubmitBtn.addEventListener("click", async () => {
+      const email = document.getElementById("authEmailInput").value.trim();
+      const pass = document.getElementById("authPassInput").value;
+      if (!email || pass.length < 6) {
+        authStatusMsg.textContent = "Enter a valid email and a 6+ character password.";
+        return;
       }
-      confirmationResult = await window.auth.signInWithPhoneNumber(fullPhone, recaptchaVerifier);
-      phoneStep2.classList.remove("hidden");
-      authStatusMsg.textContent = "SMS code sent to " + fullPhone;
-    } catch (err) {
-      authStatusMsg.textContent = err.message;
-    }
-  });
-
-  verifyOtpBtn.addEventListener("click", async () => {
-    const code = otpCodeInput.value.trim();
-    if (!confirmationResult || code.length < 6) {
-      authStatusMsg.textContent = "Enter the 6-digit SMS verification code.";
-      return;
-    }
-    try {
-      await confirmationResult.confirm(code);
-      authModal.classList.add("hidden");
-      phoneStep2.classList.add("hidden");
-      pushNotification("Phone Verified!", "You are signed in to Unify GH.");
-    } catch (err) {
-      authStatusMsg.textContent = "Invalid code: " + err.message;
-    }
-  });
+      try {
+        authStatusMsg.textContent = isSignUpMode ? "Creating your account..." : "Signing in...";
+        if (isSignUpMode) {
+          await window.auth.createUserWithEmailAndPassword(email, pass);
+          pushNotification("Account Created!", "Welcome to Unify GH.");
+        } else {
+          await window.auth.signInWithEmailAndPassword(email, pass);
+          pushNotification("Welcome Back!", "Signed in to Unify GH.");
+        }
+        authModal.classList.add("hidden");
+        resetWelcomeSheet();
+      } catch (err) {
+        authStatusMsg.textContent = err.message;
+      }
+    });
+  }
 
   logoutBtn.addEventListener("click", async () => {
     await window.auth.signOut();
     accountModal.classList.add("hidden");
+    resetWelcomeSheet();
+    authModal.classList.remove("hidden");
   });
+
+  
 
   window.db
     .collection("listings")
