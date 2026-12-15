@@ -834,8 +834,6 @@ if (window.auth && window.db) {
     authModal.classList.remove("hidden");
   });
 
-  
-
   window.db
     .collection("listings")
     .orderBy("createdAt", "desc")
@@ -847,8 +845,8 @@ if (window.auth && window.db) {
               const data = change.doc.data();
               if (!currentUser || data.ownerUid !== currentUser.uid) {
                 pushNotification(
-                  `New in ${data.location}: ${data.title}`,
-                  `GH₵ ${Number(data.price).toLocaleString()} • Tap to check it out!`
+                  "New in " + data.location + ": " + data.title,
+                  "GH₵ " + Number(data.price).toLocaleString() + " • Tap to check it out!"
                 );
               }
             }
@@ -875,3 +873,4 @@ rebuildListings();
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("./sw.js").catch(() => {});
 }
+
