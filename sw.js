@@ -1,4 +1,4 @@
-const CACHE_NAME = "unify-gh-v7-account-hub";
+const CACHE_NAME = "unify-gh-v8-jiji-support";
 const ASSETS = [
   "./",
   "./index.html",

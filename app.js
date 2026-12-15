@@ -762,10 +762,142 @@ if (guestBrowseBtn) {
   guestBrowseBtn.addEventListener("click", () => authModal.classList.add("hidden"));
 }
 
-// Modern Theme, City & Settings Controls
+// Jiji-Style Profile Hub, Personal Details, Settings & Support
 const themeSelect = document.getElementById("themeSelect");
 const defaultCitySelect = document.getElementById("defaultCitySelect");
 const notifToggle = document.getElementById("notifToggle");
+
+const profileHomeView = document.getElementById("profileHomeView");
+const profileSettingsView = document.getElementById("profileSettingsView");
+const profileSupportView = document.getElementById("profileSupportView");
+
+function showProfileSubView(viewName) {
+  if (profileHomeView) profileHomeView.style.display = viewName === "home" ? "block" : "none";
+  if (profileSettingsView) profileSettingsView.style.display = viewName === "settings" ? "block" : "none";
+  if (profileSupportView) profileSupportView.style.display = viewName === "support" ? "block" : "none";
+}
+
+const openSettingsSubBtn = document.getElementById("openSettingsSubBtn");
+const backFromSettingsBtn = document.getElementById("backFromSettingsBtn");
+const backFromSupportBtn = document.getElementById("backFromSupportBtn");
+const floatingSupportBtn = document.getElementById("floatingSupportBtn");
+
+if (openSettingsSubBtn) openSettingsSubBtn.addEventListener("click", () => showProfileSubView("settings"));
+if (backFromSettingsBtn) backFromSettingsBtn.addEventListener("click", () => showProfileSubView("home"));
+if (backFromSupportBtn) backFromSupportBtn.addEventListener("click", () => showProfileSubView("home"));
+if (floatingSupportBtn) floatingSupportBtn.addEventListener("click", () => showProfileSubView("support"));
+
+const tileSellBtn = document.getElementById("tileSellBtn");
+const tileSavedBtn = document.getElementById("tileSavedBtn");
+const tileSupportBtn = document.getElementById("tileSupportBtn");
+const tileNotifBtn = document.getElementById("tileNotifBtn");
+const tileChatsBtn = document.getElementById("tileChatsBtn");
+const tileMyAdsBtn = document.getElementById("tileMyAdsBtn");
+
+if (tileMyAdsBtn) {
+  tileMyAdsBtn.addEventListener("click", () => {
+    if (myAdsList) myAdsList.scrollIntoView({ behavior: "smooth" });
+  });
+}
+if (tileSellBtn) {
+  tileSellBtn.addEventListener("click", () => {
+    accountModal.classList.add("hidden");
+    postModal.classList.remove("hidden");
+  });
+}
+if (tileSavedBtn) {
+  tileSavedBtn.addEventListener("click", () => {
+    accountModal.classList.add("hidden");
+    showingSavedOnly = true;
+    feedTitle.textContent = "Saved Items";
+    renderListings();
+  });
+}
+if (tileSupportBtn) tileSupportBtn.addEventListener("click", () => showProfileSubView("support"));
+if (tileNotifBtn) {
+  tileNotifBtn.addEventListener("click", () => {
+    accountModal.classList.add("hidden");
+    renderNotifications();
+    notifModal.classList.remove("hidden");
+  });
+}
+if (tileChatsBtn) {
+  tileChatsBtn.addEventListener("click", () => {
+    accountModal.classList.add("hidden");
+    renderChatHistory();
+    messagesModal.classList.remove("hidden");
+  });
+}
+
+// Support WhatsApp (0256629533) & AI Live Assistant
+const supportWhatsappLink = document.getElementById("supportWhatsappLink");
+if (supportWhatsappLink) {
+  supportWhatsappLink.href = "https://wa" + ".me/233256629533?text=" + encodeURIComponent("Hello Unify Ghana Support, I need assistance.");
+}
+
+const aiChatMessages = document.getElementById("aiChatMessages");
+const aiChatInput = document.getElementById("aiChatInput");
+const aiChatSendBtn = document.getElementById("aiChatSendBtn");
+
+function getUnifyAiReply(question) {
+  const q = question.toLowerCase();
+  if (q.includes("post") || q.includes("sell") || q.includes("advert")) {
+    return "Tap the green '+' button at the bottom or 'Post an advert' on the home screen, upload a clear photo, enter your GH₵ price and WhatsApp number, and publish!";
+  }
+  if (q.includes("safe") || q.includes("scam") || q.includes("pay")) {
+    return "Safety first: Always meet sellers in public places (like campus gates or busy spots in Winneba/Accra/Kumasi) and inspect items before paying.";
+  }
+  if (q.includes("contact") || q.includes("admin") || q.includes("whatsapp") || q.includes("email")) {
+    return "You can reach Unify Ghana Admin anytime on WhatsApp (0256629533) or via Gmail (affulemmanuel497@gmail.com) using the buttons above!";
+  }
+  return "Thanks for asking! You can browse items by city, chat sellers directly on WhatsApp, or tap 'WhatsApp (0256629533)' above to speak with our admin team.";
+}
+
+function sendAiSupportMessage(text) {
+  const clean = text.trim();
+  if (!clean || !aiChatMessages) return;
+  aiChatMessages.innerHTML += `<div style="align-self:flex-end; background:#059669; color:#fff; padding:8px 12px; border-radius:12px; max-width:85%;">${clean}</div>`;
+  const reply = getUnifyAiReply(clean);
+  setTimeout(() => {
+    aiChatMessages.innerHTML += `<div style="align-self:flex-start; background:#22262f; color:#e5e7eb; padding:10px 12px; border-radius:12px; max-width:90%;">${reply}</div>`;
+    aiChatMessages.scrollTop = aiChatMessages.scrollHeight;
+  }, 250);
+  if (aiChatInput) aiChatInput.value = "";
+}
+
+if (aiChatSendBtn && aiChatInput) {
+  aiChatSendBtn.addEventListener("click", () => sendAiSupportMessage(aiChatInput.value));
+}
+document.querySelectorAll(".ai-quick-q").forEach((btn) => {
+  btn.addEventListener("click", () => sendAiSupportMessage(btn.dataset.q || btn.textContent));
+});
+
+// Personal Details Save
+const firstNameInput = document.getElementById("firstNameInput");
+const lastNameInput = document.getElementById("lastNameInput");
+const saveProfileDetailsBtn = document.getElementById("saveProfileDetailsBtn");
+
+const savedFirst = localStorage.getItem("unify_first_name") || "";
+const savedLast = localStorage.getItem("unify_last_name") || "";
+if (firstNameInput) firstNameInput.value = savedFirst;
+if (lastNameInput) lastNameInput.value = savedLast;
+
+if (saveProfileDetailsBtn) {
+  saveProfileDetailsBtn.addEventListener("click", () => {
+    const f = firstNameInput ? firstNameInput.value.trim() : "";
+    const l = lastNameInput ? lastNameInput.value.trim() : "";
+    localStorage.setItem("unify_first_name", f);
+    localStorage.setItem("unify_last_name", l);
+    const fullName = (f + " " + l).trim();
+    if (fullName && accountUserName) {
+      accountUserName.textContent = fullName;
+      const avatarEl = document.getElementById("accountAvatar");
+      if (avatarEl) avatarEl.textContent = fullName.charAt(0).toUpperCase();
+    }
+    pushNotification("Profile Updated", "Your personal details have been saved.");
+    showProfileSubView("home");
+  });
+}
 
 function applyAppTheme(theme) {
   if (theme === "amoled") {
@@ -827,6 +959,7 @@ function updateAccountStats() {
   if (statSaved) statSaved.textContent = savedIds.length;
   if (statChats) statChats.textContent = chatHistory.length;
 }
+
 
 if (window.auth && window.db) {
   window.auth.onAuthStateChanged((user) => {

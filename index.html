@@ -238,84 +238,155 @@
     </div>
   </div>
 
-  <!-- Seller Account & My Adverts Modal -->
-  <!-- Modern Seller Account & Settings Dashboard -->
-  <div id="accountModal" class="modal-overlay hidden">
-    <div class="modal-sheet">
-      <div class="modal-top">
-        <h3 style="font-size:1.05rem;">Account &amp; Settings</h3>
-        <button id="closeAccountBtn" class="close-modal">✕</button>
+  <!-- Jiji-Style Full-Screen Profile, Settings & Support Hub -->
+  <div id="accountModal" class="modal-overlay hidden" style="padding:0; background:#111317; flex-direction:column; align-items:stretch;">
+    <!-- Top Bar -->
+    <div style="display:flex; align-items:center; justify-content:space-between; padding:16px 18px; background:#16191f; border-bottom:1px solid #22262f;">
+      <div style="display:flex; align-items:center; gap:12px;">
+        <button id="closeAccountBtn" style="background:none; border:none; color:#fff; font-size:1.3rem; cursor:pointer;">←</button>
+        <div id="accountAvatar" style="width:38px; height:38px; border-radius:50%; background:linear-gradient(135deg,#059669,#064e3b); display:flex; align-items:center; justify-content:center; font-weight:800; color:#fff;">U</div>
+        <div>
+          <div id="accountUserName" style="font-weight:700; font-size:0.98rem; color:#fff;">Guest Seller</div>
+          <div id="accountUserSub" style="font-size:0.74rem; color:#9ca3af;">Unify Ghana Member</div>
+        </div>
+      </div>
+      <button id="openSettingsSubBtn" aria-label="Settings" style="background:#22262f; border:none; color:#fff; width:38px; height:38px; border-radius:50%; font-size:1.1rem; cursor:pointer;">⚙️</button>
+    </div>
+
+    <!-- Main Profile Tile View -->
+    <div id="profileHomeView" style="flex:1; overflow-y:auto; padding:16px; position:relative;">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <button type="button" id="tileMyAdsBtn" style="background:#181c23; border:1px solid #252a34; border-radius:14px; padding:16px 14px; display:flex; align-items:center; gap:10px; color:#fff; font-weight:600; font-size:0.9rem; cursor:pointer;">
+          <span style="font-size:1.2rem;">📋</span>
+          <span>My ads (<span id="statAdsCount">0</span>)</span>
+        </button>
+        <button type="button" id="tileSellBtn" style="background:#181c23; border:1px solid #252a34; border-radius:14px; padding:16px 14px; display:flex; align-items:center; gap:10px; color:#fff; font-weight:600; font-size:0.9rem; cursor:pointer;">
+          <span style="font-size:1.2rem;">💰</span>
+          <span>Make money</span>
+        </button>
+        <button type="button" id="tileSavedBtn" style="background:#181c23; border:1px solid #252a34; border-radius:14px; padding:16px 14px; display:flex; align-items:center; gap:10px; color:#fff; font-weight:600; font-size:0.9rem; cursor:pointer;">
+          <span style="font-size:1.2rem;">❤️</span>
+          <span>Saved (<span id="statSavedCount">0</span>)</span>
+        </button>
+        <button type="button" id="tileSupportBtn" style="background:#181c23; border:1px solid #252a34; border-radius:14px; padding:16px 14px; display:flex; align-items:center; gap:10px; color:#fff; font-weight:600; font-size:0.9rem; cursor:pointer;">
+          <span style="font-size:1.2rem;">🎧</span>
+          <span>Help &amp; AI</span>
+        </button>
+        <button type="button" id="tileNotifBtn" style="background:#181c23; border:1px solid #252a34; border-radius:14px; padding:16px 14px; display:flex; align-items:center; gap:10px; color:#fff; font-weight:600; font-size:0.9rem; cursor:pointer;">
+          <span style="font-size:1.2rem;">🔔</span>
+          <span>Notifications</span>
+        </button>
+        <button type="button" id="tileChatsBtn" style="background:#181c23; border:1px solid #252a34; border-radius:14px; padding:16px 14px; display:flex; align-items:center; gap:10px; color:#fff; font-weight:600; font-size:0.9rem; cursor:pointer;">
+          <span style="font-size:1.2rem;">💬</span>
+          <span>Chats (<span id="statChatsCount">0</span>)</span>
+        </button>
       </div>
 
-      <!-- Profile Hero Card -->
-      <div style="display:flex; align-items:center; gap:12px; background:#181b20; padding:14px; border-radius:16px; border:1px solid #262b34;">
-        <div id="accountAvatar" style="width:48px; height:48px; border-radius:50%; background:linear-gradient(135deg,#059669,#064e3b); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:1.2rem; color:#fff; flex-shrink:0;">
-          U
-        </div>
-        <div style="flex:1; min-width:0;">
-          <div id="accountUserName" style="font-weight:700; font-size:0.98rem; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Guest Seller</div>
-          <div id="accountUserSub" style="font-size:0.78rem; color:#9ca3af; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Sign in with Google or Email</div>
-        </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin:18px 0 8px;">
+        <h4 style="font-size:0.92rem; color:#e5e7eb;">My Posted Adverts</h4>
         <span id="myAdCountBadge" class="card-badge">0 ads</span>
       </div>
+      <div id="myAdsList" class="reviews-list"></div>
 
-      <!-- Quick Stats Row -->
-      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:10px;">
-        <div style="background:#181b20; padding:10px; border-radius:12px; text-align:center; border:1px solid #262b34;">
-          <div id="statAdsCount" style="font-weight:800; font-size:1rem; color:#34d399;">0</div>
-          <div style="font-size:0.72rem; color:#9ca3af;">My Ads</div>
+      <button type="button" id="floatingSupportBtn" aria-label="Customer Support" style="position:fixed; bottom:24px; right:20px; width:52px; height:52px; border-radius:16px; background:#059669; color:#fff; border:none; font-size:1.4rem; font-weight:800; box-shadow:0 8px 20px rgba(5,150,105,0.45); cursor:pointer;">
+        ?
+      </button>
+    </div>
+
+    <!-- Settings Sub-View -->
+    <div id="profileSettingsView" style="display:none; flex:1; overflow-y:auto; padding:16px;">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
+        <button type="button" id="backFromSettingsBtn" style="background:#22262f; border:none; color:#34d399; padding:8px 12px; border-radius:10px; font-weight:600; cursor:pointer;">← Back to Profile</button>
+        <span style="font-weight:700; font-size:0.95rem;">Settings</span>
+      </div>
+
+      <div style="background:#181c23; border:1px solid #252a34; border-radius:16px; padding:14px; margin-bottom:12px;">
+        <div style="font-size:0.82rem; font-weight:700; color:#34d399; margin-bottom:10px;">👤 Personal Details</div>
+        <div style="display:flex; gap:8px; margin-bottom:8px;">
+          <input type="text" id="firstNameInput" placeholder="First name" style="flex:1; background:#22262f; border:1px solid #323744; border-radius:10px; padding:10px; color:#fff; font-size:0.85rem;" />
+          <input type="text" id="lastNameInput" placeholder="Last name" style="flex:1; background:#22262f; border:1px solid #323744; border-radius:10px; padding:10px; color:#fff; font-size:0.85rem;" />
         </div>
-        <div style="background:#181b20; padding:10px; border-radius:12px; text-align:center; border:1px solid #262b34;">
-          <div id="statSavedCount" style="font-weight:800; font-size:1rem; color:#34d399;">0</div>
-          <div style="font-size:0.72rem; color:#9ca3af;">Saved</div>
-        </div>
-        <div style="background:#181b20; padding:10px; border-radius:12px; text-align:center; border:1px solid #262b34;">
-          <div id="statChatsCount" style="font-weight:800; font-size:1rem; color:#34d399;">0</div>
-          <div style="font-size:0.72rem; color:#9ca3af;">Chats</div>
+        <div style="display:flex; gap:8px;">
+          <select id="defaultCitySelect" style="flex:1; background:#22262f; color:#fff; border:1px solid #323744; border-radius:10px; padding:10px; font-size:0.84rem;">
+            <option value="All">📍 All Ghana</option>
+            <option value="Winneba">📍 Winneba</option>
+            <option value="Accra">📍 Accra</option>
+            <option value="Kumasi">📍 Kumasi</option>
+            <option value="Cape Coast">📍 Cape Coast</option>
+            <option value="Ajumako">📍 Ajumako</option>
+          </select>
+          <button type="button" id="saveProfileDetailsBtn" style="background:#059669; color:#fff; border:none; border-radius:10px; padding:10px 16px; font-weight:700; font-size:0.84rem; cursor:pointer;">Save</button>
         </div>
       </div>
 
-      <!-- Appearance & App Settings -->
-      <div style="background:#181b20; padding:12px 14px; border-radius:16px; border:1px solid #262b34; margin-top:12px; display:flex; flex-direction:column; gap:12px;">
-        <div style="font-size:0.8rem; font-weight:700; color:#9ca3af; text-transform:uppercase; letter-spacing:0.5px;">Preferences &amp; Theme</div>
-
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <span style="font-size:0.86rem;">🎨 App Theme</span>
-          <select id="themeSelect" style="background:#232730; color:#fff; border:1px solid #323744; border-radius:10px; padding:6px 10px; font-size:0.82rem;">
-            <option value="emerald">Dark Emerald (Default)</option>
-            <option value="amoled">AMOLED Pitch Black</option>
+      <div style="background:#181c23; border:1px solid #252a34; border-radius:16px; padding:6px 14px; margin-bottom:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid #22262f;">
+          <span style="font-size:0.88rem;">🌙 Dark Mode Theme</span>
+          <select id="themeSelect" style="background:#22262f; color:#fff; border:1px solid #323744; border-radius:8px; padding:6px 10px; font-size:0.82rem;">
+            <option value="emerald">Dark Emerald</option>
+            <option value="amoled">AMOLED Black</option>
             <option value="ocean">Midnight Ocean</option>
           </select>
         </div>
 
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <span style="font-size:0.86rem;">📍 Default City</span>
-          <select id="defaultCitySelect" style="background:#232730; color:#fff; border:1px solid #323744; border-radius:10px; padding:6px 10px; font-size:0.82rem;">
-            <option value="All">All Ghana</option>
-            <option value="Winneba">Winneba</option>
-            <option value="Accra">Accra</option>
-            <option value="Kumasi">Kumasi</option>
-            <option value="Cape Coast">Cape Coast</option>
-            <option value="Ajumako">Ajumako</option>
-          </select>
-        </div>
-
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <span style="font-size:0.86rem;">🔔 Live Drop Alerts</span>
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid #22262f;">
+          <span style="font-size:0.88rem;">🔔 Manage Notifications</span>
           <input type="checkbox" id="notifToggle" checked style="width:18px; height:18px; accent-color:#059669;" />
         </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid #22262f;">
+          <span style="font-size:0.88rem;">💬 Support WhatsApp</span>
+          <span style="font-size:0.82rem; color:#34d399;">0256629533</span>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 0;">
+          <span style="font-size:0.88rem;">ℹ️ About Unify GH</span>
+          <span style="font-size:0.78rem; color:#9ca3af;">v1.0 • Made in Ghana</span>
+        </div>
       </div>
 
-      <!-- Account Actions -->
-      <div style="display:flex; gap:8px; margin-top:12px;">
-        <button id="accountLoginBtn" class="submit-review-btn" style="flex:1; background:#059669; color:#fff;">🔄 Switch Account</button>
-        <button id="logoutBtn" class="delete-ad-btn hidden" style="padding:10px 14px;">Sign Out</button>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <button id="accountLoginBtn" class="submit-review-btn" style="width:100%; background:#059669; color:#fff;">🔄 Switch Account</button>
+        <button id="logoutBtn" class="delete-ad-btn hidden" style="width:100%; padding:12px;">🚪 Log Out</button>
+      </div>
+    </div>
+
+    <!-- 24/7 Customer Support & AI Assistant View -->
+    <div id="profileSupportView" style="display:none; flex:1; overflow-y:auto; padding:16px;">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
+        <button type="button" id="backFromSupportBtn" style="background:#22262f; border:none; color:#34d399; padding:8px 12px; border-radius:10px; font-weight:600; cursor:pointer;">← Back to Profile</button>
+        <span style="font-weight:700; font-size:0.95rem;">Unify Customer Support</span>
       </div>
 
-      <h4 style="font-size:0.9rem; margin:14px 0 8px;">My Posted Adverts</h4>
-      <div id="myAdsList" class="reviews-list"></div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px;">
+        <a id="supportWhatsappLink" href="#" target="_blank" style="background:#059669; color:#fff; text-decoration:none; border-radius:12px; padding:12px; text-align:center; font-weight:700; font-size:0.84rem;">
+          💬 WhatsApp (0256629533)
+        </a>
+        <a href="mailto:affulemmanuel497@gmail.com" style="background:#22262f; color:#34d399; border:1px solid #323744; text-decoration:none; border-radius:12px; padding:12px; text-align:center; font-weight:700; font-size:0.84rem;">
+          ✉️ Gmail Support
+        </a>
+      </div>
+
+      <div style="background:#181c23; border:1px solid #252a34; border-radius:16px; padding:14px;">
+        <div style="font-weight:700; font-size:0.9rem; color:#34d399; margin-bottom:8px;">🤖 Unify AI Live Assistant</div>
+        <div id="aiChatMessages" style="display:flex; flex-direction:column; gap:8px; max-height:220px; overflow-y:auto; margin-bottom:10px; font-size:0.83rem;">
+          <div style="background:#22262f; padding:10px 12px; border-radius:12px; color:#e5e7eb;">
+            Akwaaba! 👋 Ask me anything about posting ads, buying safely in Ghana, or contacting support.
+          </div>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
+          <button type="button" class="ai-quick-q" data-q="How do I post an advert?" style="background:#22262f; color:#34d399; border:1px solid #323744; border-radius:999px; padding:5px 10px; font-size:0.74rem; cursor:pointer;">Post an ad?</button>
+          <button type="button" class="ai-quick-q" data-q="How do I buy safely in Ghana?" style="background:#22262f; color:#34d399; border:1px solid #323744; border-radius:999px; padding:5px 10px; font-size:0.74rem; cursor:pointer;">Safety tips?</button>
+          <button type="button" class="ai-quick-q" data-q="How do I contact Unify admin?" style="background:#22262f; color:#34d399; border:1px solid #323744; border-radius:999px; padding:5px 10px; font-size:0.74rem; cursor:pointer;">Contact admin?</button>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="aiChatInput" placeholder="Ask Unify AI..." style="flex:1; background:#22262f; border:1px solid #323744; border-radius:10px; padding:10px; color:#fff; font-size:0.84rem;" />
+          <button type="button" id="aiChatSendBtn" style="background:#059669; color:#fff; border:none; border-radius:10px; padding:10px 14px; font-weight:700; font-size:0.84rem; cursor:pointer;">Send</button>
+        </div>
+      </div>
     </div>
   </div>
+
 
 
   <!-- Messages & Recent WhatsApp Chats Modal -->
