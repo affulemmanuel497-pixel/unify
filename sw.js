@@ -1,4 +1,4 @@
-const CACHE_NAME = "unify-gh-v3-welcome";
+const CACHE_NAME = "unify-gh-v4-dark-welcome";
 const ASSETS = [
   "./",
   "./index.html",

@@ -714,9 +714,19 @@ if (guestBrowseBtn) {
 }
 
 if (window.auth && window.db) {
+  window.auth.getRedirectResult().then((res) => {
+    if (res && res.user) {
+      authModal.classList.add("hidden");
+      pushNotification("Welcome to Unify GH!", "Signed in with Google.");
+    }
+  }).catch((err) => {
+    authStatusMsg.textContent = err.message;
+  });
+
   window.auth.onAuthStateChanged((user) => {
     currentUser = user;
     if (user) {
+      authModal.classList.add("hidden");
       const label = user.displayName || user.phoneNumber || "Seller";
       authQuickBtn.textContent = "✓ " + label.split(" ").shift();
       accountUserName.textContent = label;
@@ -735,15 +745,14 @@ if (window.auth && window.db) {
 
   googleSignInBtn.addEventListener("click", async () => {
     try {
-      authStatusMsg.textContent = "Opening Google sign-in...";
+      authStatusMsg.textContent = "Redirecting to Google...";
       const provider = new firebase.auth.GoogleAuthProvider();
-      await window.auth.signInWithPopup(provider);
-      authModal.classList.add("hidden");
-      pushNotification("Welcome to Unify GH!", "You are signed in with Google.");
+      await window.auth.signInWithRedirect(provider);
     } catch (err) {
       authStatusMsg.textContent = err.message;
     }
   });
+
 
   sendOtpBtn.addEventListener("click", async () => {
     let raw = ghPhoneInput.value.trim().replace(/\s+/g, "");
