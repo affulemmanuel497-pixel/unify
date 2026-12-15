@@ -254,9 +254,7 @@
         <span id="myAdCountBadge" class="card-badge">0 ads</span>
       </div>
 
-      <div style="display:flex; gap:8px; margin-top:10px;">
-        <button id="accountLoginBtn" class="submit-review-btn" style="flex:1;">🔐 Sign In / Switch Account</button>
-      <div style="display:flex; gap:8px; margin-top:10px;">
+          <div style="display:flex; gap:8px; margin-top:10px;">
         <button id="accountLoginBtn" class="submit-review-btn" style="flex:1;">🔐 Sign In / Switch Account</button>
         <button id="logoutBtn" class="delete-ad-btn hidden" style="padding:10px 14px;">Sign Out</button>
       </div>
@@ -280,44 +278,45 @@
     </div>
   </div>
 
-  <!-- Sign In Modal (Google & Ghana +233 Phone Auth) -->
-  <div id="authModal" class="modal-overlay hidden">
-    <div class="modal-sheet">
-      <div class="modal-top">
-        <h3 style="font-size:1.05rem;">🔐 Sign in to Unify GH</h3>
-        <button id="closeAuthBtn" class="close-modal">✕</button>
-      </div>
-      <p style="font-size:0.82rem; color:#9ca3af; margin-bottom:12px;">
-        Post live adverts, save favorites, and manage your shop in Ghana.
-      </p>
+  <!-- Zoom-Style Full-Screen Welcome & Sign In Modal -->
+  <div id="authModal" class="modal-overlay hidden" style="padding:0; background:#10b981; flex-direction:column; justify-content:space-between; align-items:stretch;">
+    <div style="flex:1; display:flex; flex-direction:column; justify-content:center; align-items:center; padding:24px; position:relative;">
+      <button id="closeAuthBtn" class="close-modal" style="position:absolute; top:18px; right:18px; background:rgba(0,0,0,0.25); color:#fff; border:none;">✕</button>
+      <div style="font-size:2.4rem; font-weight:800; color:#ffffff; letter-spacing:-1px;">Unify<span style="color:#052e16;">GH</span></div>
+      <p style="color:#ecfdf5; font-size:0.88rem; margin-top:4px; font-weight:500;">Ghana's Student &amp; Local Marketplace</p>
+    </div>
 
-      <button id="googleSignInBtn" class="submit-review-btn" style="width:100%; background:#ffffff; color:#111827; font-weight:700; margin-bottom:12px;">
-        G Continue with Google
+    <div style="background:#18181b; border-top-left-radius:26px; border-top-right-radius:26px; padding:26px 20px 30px; box-shadow:0 -10px 30px rgba(0,0,0,0.35);">
+      <h2 style="text-align:center; font-size:1.3rem; font-weight:700; color:#ffffff; margin-bottom:4px;">Welcome</h2>
+      <p style="text-align:center; font-size:0.84rem; color:#9ca3af; margin-bottom:18px;">Get started with your Unify account</p>
+
+      <button id="googleSignInBtn" class="submit-review-btn" style="width:100%; background:#10b981; color:#052e16; font-weight:700; padding:13px; border-radius:12px; font-size:0.95rem; margin-bottom:10px;">
+        G &nbsp; Continue with Google
       </button>
 
-      <div style="text-align:center; font-size:0.75rem; color:#6b7280; margin:8px 0;">
-        — OR PHONE NUMBER (+233) —
-      </div>
-
-      <div id="phoneStep1" class="review-form">
-        <div class="review-row">
-          <span style="padding:10px 12px; background:#1f2937; border-radius:10px; font-weight:700; color:#10b981;">+233</span>
-          <input type="tel" id="ghPhoneInput" placeholder="24 123 4567" style="flex:1;" />
+      <div id="phoneStep1" class="review-form" style="margin-top:8px;">
+        <div class="review-row" style="gap:8px;">
+          <span style="padding:11px 12px; background:#27272a; border-radius:12px; font-weight:700; color:#10b981; font-size:0.9rem;">+233</span>
+          <input type="tel" id="ghPhoneInput" placeholder="24 123 4567" style="flex:1; background:#27272a; border:1px solid #3f3f46; border-radius:12px; padding:11px; color:#fff;" />
         </div>
         <div id="recaptcha-container" style="margin:6px 0;"></div>
-        <button type="button" id="sendOtpBtn" class="submit-review-btn" style="width:100%;">
-          📲 Send SMS Code
+        <button type="button" id="sendOtpBtn" class="submit-review-btn" style="width:100%; background:#27272a; color:#34d399; font-weight:600; padding:12px; border-radius:12px;">
+          Sign in with Phone SMS
         </button>
       </div>
 
       <div id="phoneStep2" class="review-form hidden" style="margin-top:10px;">
-        <input type="text" id="otpCodeInput" placeholder="Enter 6-digit SMS code" maxlength="6" />
-        <button type="button" id="verifyOtpBtn" class="submit-review-btn" style="width:100%;">
-          ✅ Verify &amp; Login
+        <input type="text" id="otpCodeInput" placeholder="Enter 6-digit SMS code" maxlength="6" style="background:#27272a; border:1px solid #3f3f46; border-radius:12px; padding:11px; color:#fff; text-align:center; letter-spacing:3px; font-weight:700;" />
+        <button type="button" id="verifyOtpBtn" class="submit-review-btn" style="width:100%; background:#10b981; color:#052e16; font-weight:700; padding:12px; border-radius:12px;">
+          Verify &amp; Login
         </button>
       </div>
 
-      <p id="authStatusMsg" style="font-size:0.78rem; color:#10b981; margin-top:8px; text-align:center;"></p>
+      <button type="button" id="guestBrowseBtn" style="width:100%; background:#27272a; color:#9ca3af; font-weight:600; padding:12px; border-radius:12px; border:none; margin-top:10px; font-size:0.88rem;">
+        Browse Marketplace as Guest
+      </button>
+
+      <p id="authStatusMsg" style="font-size:0.78rem; color:#34d399; margin-top:10px; text-align:center;"></p>
     </div>
   </div>
 
@@ -336,10 +335,10 @@
     </div>
   </div>
 
-  <!-- Firebase Config & Dynamic Loader -->
+  <!-- Fast Parallel Firebase Loader with Exact API Key -->
   <script>
     window.firebaseConfig = {
-      apiKey: "AIzaSyASc7E9M-9S0Zvqy1PZIooY883-lcZVv0c",
+      apiKey: "AIzaSyASc7E9M-9S0Zvqy1PZIooy883-lcZVvOo",
       authDomain: "unify-gh" + ".firebaseapp.com",
       projectId: "unify-gh",
       storageBucket: "unify-gh" + ".firebasestorage.app",
@@ -347,37 +346,33 @@
       appId: "1:466991947163:web:3b5d0a4b1f45d97fa9153e"
     };
 
-    (function loadFirebaseAndApp() {
+    (function fastBoot() {
       const base = "https://www.gstatic" + ".com/firebasejs/10.14.1/";
-      const scripts = [
+      const files = [
         base + "firebase-app-compat.js",
         base + "firebase-auth-compat.js",
         base + "firebase-firestore-compat.js"
       ];
-
-      function loadNext(index) {
-        if (index >= scripts.length) {
-          firebase.initializeApp(window.firebaseConfig);
-          window.auth = firebase.auth();
-          window.db = firebase.firestore();
-          const appScript = document.createElement("script");
-          appScript.src = "app.js";
-          document.body.appendChild(appScript);
-          return;
-        }
+      let loaded = 0;
+      files.forEach((url) => {
         const s = document.createElement("script");
-        s.src = scripts[index];
-        s.onload = () => loadNext(index + 1);
-        s.onerror = () => {
-          console.warn("Offline mode: loading app.js without Firebase");
-          const appScript = document.createElement("script");
-          appScript.src = "app.js";
-          document.body.appendChild(appScript);
+        s.src = url;
+        s.async = false;
+        s.onload = () => {
+          loaded++;
+          if (loaded === files.length) {
+            firebase.initializeApp(window.firebaseConfig);
+            window.auth = firebase.auth();
+            window.db = firebase.firestore();
+            const app = document.createElement("script");
+            app.src = "app.js";
+            document.body.appendChild(app);
+          }
         };
         document.body.appendChild(s);
-      }
-      loadNext(0);
+      });
     })();
   </script>
 </body>
 </html>
+  

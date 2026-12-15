@@ -1,4 +1,4 @@
-const CACHE_NAME = "unify-gh-v2-firebase";
+const CACHE_NAME = "unify-gh-v3-welcome";
 const ASSETS = [
   "./",
   "./index.html",

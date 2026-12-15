@@ -708,6 +708,10 @@ if (accountLoginBtn) {
 if (closeAuthBtn) {
   closeAuthBtn.addEventListener("click", () => authModal.classList.add("hidden"));
 }
+const guestBrowseBtn = document.getElementById("guestBrowseBtn");
+if (guestBrowseBtn) {
+  guestBrowseBtn.addEventListener("click", () => authModal.classList.add("hidden"));
+}
 
 if (window.auth && window.db) {
   window.auth.onAuthStateChanged((user) => {
