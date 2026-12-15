@@ -6,9 +6,8 @@
   <title>Unify Ghana | Buy & Sell</title>
   <link rel="stylesheet" href="style.css" />
   <link rel="manifest" href="manifest.json" />
-<meta name="theme-color" content="#10b981" />
-<link rel="icon" href="icon.svg" type="image/svg+xml" />
-
+  <meta name="theme-color" content="#10b981" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
 </head>
 <body>
 
@@ -17,7 +16,12 @@
     <div class="brand-row">
       <div class="logo">Unify<span>GH</span></div>
       <div class="top-icons">
-        <button class="icon-btn" id="savedQuickBtn" aria-label="Saved">♡</button>
+        <button class="icon-btn" id="notifQuickBtn" aria-label="Notifications" style="position:relative;">
+          🔔
+          <span id="notifBadge" class="hidden" style="position:absolute; top:-4px; right:-4px; background:#ef4444; color:#fff; font-size:0.65rem; font-weight:700; padding:1px 5px; border-radius:999px;">0</span>
+        </button>
+        <button class="icon-btn" id="savedQuickBtn" aria-label="Saved Items">♡</button>
+        <button class="icon-btn" id="authQuickBtn" style="font-size:0.78rem; padding:6px 10px; width:auto; border-radius:999px; font-weight:600;">Sign In</button>
         <button class="icon-btn" id="profileQuickBtn" aria-label="Account">👤</button>
       </div>
     </div>
@@ -26,7 +30,7 @@
     <div class="search-box-card">
       <div class="location-row">
         <span class="loc-label">📍 Location</span>
-        <select id="locationFilter" aria-label="Filter by Ghana Location">
+        <select id="locationFilter" aria-label="Filter by location">
           <option value="All">All Ghana</option>
           <option value="Winneba">Winneba</option>
           <option value="Accra">Accra</option>
@@ -37,10 +41,10 @@
       </div>
       <div class="search-input-wrap">
         <span class="search-icon">🔍</span>
-        <input 
-          type="text" 
-          id="searchInput" 
-          placeholder="Search phones, hostels, digital items..." 
+        <input
+          type="text"
+          id="searchInput"
+          placeholder="Search phones, hostels, digital items..."
         />
       </div>
     </div>
@@ -92,7 +96,7 @@
     <!-- Green Post Ad Banner -->
     <section class="sell-banner" id="bannerPostBtn">
       <h3>Have something to sell?</h3>
-      <p>Reach buyers in Winneba, Accra, Kumasi & across Ghana.</p>
+      <p>Reach buyers in Winneba, Accra, Kumasi &amp; beyond</p>
       <div class="sell-cta">
         <span>Post an advert</span>
         <span class="plus-circle">+</span>
@@ -120,7 +124,7 @@
       <span>Saved</span>
     </button>
     <button class="nav-item sell-nav" id="navPostBtn">
-      <span class="nav-icon">⊕</span>
+      <span class="nav-icon">+</span>
       <span>Sell</span>
     </button>
     <button class="nav-item" data-tab="messages">
@@ -137,16 +141,16 @@
   <div id="detailModal" class="modal-overlay hidden">
     <div class="modal-sheet">
       <div class="modal-top">
-        <span id="modalCategory" class="card-badge" style="position:static;">Category</span>
-        <button id="closeDetailBtn" class="close-modal-btn">✕</button>
+        <span id="modalCategory" class="card-badge">Category</span>
+        <button id="closeDetailBtn" class="close-modal">✕</button>
       </div>
       <div id="modalMedia" class="modal-media"></div>
       <div class="modal-price" id="modalPrice">GH₵ 0</div>
       <h2 id="modalTitle" class="modal-title">Item Title</h2>
       <p id="modalLocSeller" class="modal-sub">📍 Location • Seller</p>
-      <p id="modalDesc" class="modal-desc">Description goes here.</p>
+      <p id="modalDesc" class="modal-desc">Description</p>
 
-      <a id="whatsappBtn" href="#" target="_blank" class="whatsapp-cta">
+      <a id="whatsappBtn" href="#" target="_blank" class="wa-btn">
         💬 Chat Seller on WhatsApp
       </a>
 
@@ -158,24 +162,24 @@
           <div class="review-row">
             <input type="text" id="reviewerName" placeholder="Your name" required />
             <select id="reviewStars">
-              <option value="5">⭐⭐⭐⭐⭐ (5)</option>
-              <option value="4">⭐⭐⭐⭐ (4)</option>
-              <option value="3">⭐⭐⭐ (3)</option>
+              <option value="5">★★★★★ (5)</option>
+              <option value="4">★★★★ (4)</option>
+              <option value="3">★★★ (3)</option>
             </select>
           </div>
-          <input type="text" id="reviewText" placeholder="Write a quick review..." required />
+          <input type="text" id="reviewText" placeholder="Write a review..." required />
           <button type="submit" class="submit-review-btn">Post Review</button>
         </form>
       </div>
     </div>
   </div>
 
-  <!-- Post an Advert Modal (with Real Photo Upload) -->
+  <!-- Post an Advert Modal -->
   <div id="postModal" class="modal-overlay hidden">
     <div class="modal-sheet">
       <div class="modal-top">
         <h3 style="font-size:1.05rem;">Post an Advert</h3>
-        <button id="closePostBtn" class="close-modal-btn">✕</button>
+        <button id="closePostBtn" class="close-modal">✕</button>
       </div>
 
       <form id="postAdForm" class="review-form">
@@ -183,15 +187,15 @@
           <img id="photoPreview" class="hidden" alt="Preview" />
           <div id="photoPlaceholder">
             <span style="font-size:1.8rem;">📷</span>
-            <p style="font-size:0.82rem; color:#9ca3af; margin-top:4px;">Tap to upload real photo from gallery/camera</p>
+            <p style="font-size:0.82rem; color:#9ca3af;">Tap to upload real item photo</p>
           </div>
         </label>
         <input type="file" id="adPhotoInput" accept="image/*" class="hidden" />
 
-        <input type="text" id="adTitle" placeholder="Item or Hostel Title (e.g., 1-in-1 Room Winneba)" required />
+        <input type="text" id="adTitle" placeholder="Item title (e.g. Pixel 8 Pro, Hostel Room)" required />
 
         <div class="review-row">
-          <input type="number" id="adPrice" placeholder="Price (GH₵)" min="1" required />
+          <input type="number" id="adPrice" placeholder="Price (GH₵)" required />
           <select id="adPriceNote">
             <option value="">One-time price</option>
             <option value="/ semester">/ semester</option>
@@ -221,13 +225,13 @@
         </div>
 
         <div class="review-row">
-          <input type="text" id="adSeller" placeholder="Your Name / Shop Name" required />
-          <input type="tel" id="adWhatsapp" placeholder="WhatsApp (e.g. 0241234567)" required />
+          <input type="text" id="adSeller" placeholder="Your name / Shop name" required />
+          <input type="tel" id="adWhatsapp" placeholder="WhatsApp (024XXXXXXX)" required />
         </div>
 
-        <input type="text" id="adDesc" placeholder="Short description (condition, campus distance, features...)" required />
+        <input type="text" id="adDesc" placeholder="Short description & condition..." required />
 
-        <button type="submit" class="submit-review-btn" style="padding:13px; font-size:0.95rem;">
+        <button type="submit" class="submit-review-btn">
           🚀 Publish Advert Now
         </button>
       </form>
@@ -239,37 +243,141 @@
     <div class="modal-sheet">
       <div class="modal-top">
         <h3 style="font-size:1.05rem;">👤 My Seller Account</h3>
-        <button id="closeAccountBtn" class="close-modal-btn">✕</button>
+        <button id="closeAccountBtn" class="close-modal">✕</button>
       </div>
 
       <div class="account-summary-card">
         <div>
-          <div style="font-weight:700; font-size:0.95rem;">Unify Ghana Seller</div>
-          <div style="font-size:0.78rem; color:#9ca3af;">Manage your posted adverts on this device</div>
+          <div id="accountUserName" style="font-weight:700; font-size:0.95rem;">Guest Seller</div>
+          <div id="accountUserSub" style="font-size:0.78rem; color:#9ca3af;">Sign in to sync your ads across devices</div>
         </div>
-        <span id="myAdCountBadge" class="card-badge" style="position:static;">0 Ads</span>
+        <span id="myAdCountBadge" class="card-badge">0 ads</span>
+      </div>
+
+      <div style="display:flex; gap:8px; margin-top:10px;">
+        <button id="accountLoginBtn" class="submit-review-btn" style="flex:1;">🔐 Sign In / Switch Account</button>
+      <div style="display:flex; gap:8px; margin-top:10px;">
+        <button id="accountLoginBtn" class="submit-review-btn" style="flex:1;">🔐 Sign In / Switch Account</button>
+        <button id="logoutBtn" class="delete-ad-btn hidden" style="padding:10px 14px;">Sign Out</button>
       </div>
 
       <h4 style="font-size:0.9rem; margin:14px 0 8px;">My Posted Adverts</h4>
       <div id="myAdsList" class="reviews-list"></div>
     </div>
   </div>
+
   <!-- Messages & Recent WhatsApp Chats Modal -->
   <div id="messagesModal" class="modal-overlay hidden">
     <div class="modal-sheet">
       <div class="modal-top">
-        <h3 style="font-size:1.05rem;">💬 Messages & WhatsApp Chats</h3>
-        <button id="closeMessagesBtn" class="close-modal-btn">✕</button>
+        <h3 style="font-size:1.05rem;">💬 Messages</h3>
+        <button id="closeMessagesBtn" class="close-modal">✕</button>
       </div>
-
-      <p style="font-size:0.8rem; color:#9ca3af; margin-bottom:12px;">
-        Sellers you contacted on WhatsApp appear here for quick follow-up.
+      <p style="font-size:0.8rem; color:#9ca3af; margin-bottom:10px;">
+        Sellers you contacted on WhatsApp appear here
       </p>
-
       <div id="chatHistoryList" class="reviews-list"></div>
     </div>
   </div>
 
-  <script src="app.js"></script>
+  <!-- Sign In Modal (Google & Ghana +233 Phone Auth) -->
+  <div id="authModal" class="modal-overlay hidden">
+    <div class="modal-sheet">
+      <div class="modal-top">
+        <h3 style="font-size:1.05rem;">🔐 Sign in to Unify GH</h3>
+        <button id="closeAuthBtn" class="close-modal">✕</button>
+      </div>
+      <p style="font-size:0.82rem; color:#9ca3af; margin-bottom:12px;">
+        Post live adverts, save favorites, and manage your shop in Ghana.
+      </p>
+
+      <button id="googleSignInBtn" class="submit-review-btn" style="width:100%; background:#ffffff; color:#111827; font-weight:700; margin-bottom:12px;">
+        G Continue with Google
+      </button>
+
+      <div style="text-align:center; font-size:0.75rem; color:#6b7280; margin:8px 0;">
+        — OR PHONE NUMBER (+233) —
+      </div>
+
+      <div id="phoneStep1" class="review-form">
+        <div class="review-row">
+          <span style="padding:10px 12px; background:#1f2937; border-radius:10px; font-weight:700; color:#10b981;">+233</span>
+          <input type="tel" id="ghPhoneInput" placeholder="24 123 4567" style="flex:1;" />
+        </div>
+        <div id="recaptcha-container" style="margin:6px 0;"></div>
+        <button type="button" id="sendOtpBtn" class="submit-review-btn" style="width:100%;">
+          📲 Send SMS Code
+        </button>
+      </div>
+
+      <div id="phoneStep2" class="review-form hidden" style="margin-top:10px;">
+        <input type="text" id="otpCodeInput" placeholder="Enter 6-digit SMS code" maxlength="6" />
+        <button type="button" id="verifyOtpBtn" class="submit-review-btn" style="width:100%;">
+          ✅ Verify &amp; Login
+        </button>
+      </div>
+
+      <p id="authStatusMsg" style="font-size:0.78rem; color:#10b981; margin-top:8px; text-align:center;"></p>
+    </div>
+  </div>
+
+  <!-- Live Notifications Modal -->
+  <div id="notifModal" class="modal-overlay hidden">
+    <div class="modal-sheet">
+      <div class="modal-top">
+        <h3 style="font-size:1.05rem;">🔔 Live Notifications</h3>
+        <button id="closeNotifBtn" class="close-modal">✕</button>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <span style="font-size:0.78rem; color:#9ca3af;">Real-time marketplace alerts</span>
+        <button id="clearNotifBtn" class="view-all" style="background:none; border:none; cursor:pointer;">Mark all read</button>
+      </div>
+      <div id="notifList" class="reviews-list"></div>
+    </div>
+  </div>
+
+  <!-- Firebase Config & Dynamic Loader -->
+  <script>
+    window.firebaseConfig = {
+      apiKey: "AIzaSyASc7E9M-9S0Zvqy1PZIooY883-lcZVv0c",
+      authDomain: "unify-gh" + ".firebaseapp.com",
+      projectId: "unify-gh",
+      storageBucket: "unify-gh" + ".firebasestorage.app",
+      messagingSenderId: "466991947163",
+      appId: "1:466991947163:web:3b5d0a4b1f45d97fa9153e"
+    };
+
+    (function loadFirebaseAndApp() {
+      const base = "https://www.gstatic" + ".com/firebasejs/10.14.1/";
+      const scripts = [
+        base + "firebase-app-compat.js",
+        base + "firebase-auth-compat.js",
+        base + "firebase-firestore-compat.js"
+      ];
+
+      function loadNext(index) {
+        if (index >= scripts.length) {
+          firebase.initializeApp(window.firebaseConfig);
+          window.auth = firebase.auth();
+          window.db = firebase.firestore();
+          const appScript = document.createElement("script");
+          appScript.src = "app.js";
+          document.body.appendChild(appScript);
+          return;
+        }
+        const s = document.createElement("script");
+        s.src = scripts[index];
+        s.onload = () => loadNext(index + 1);
+        s.onerror = () => {
+          console.warn("Offline mode: loading app.js without Firebase");
+          const appScript = document.createElement("script");
+          appScript.src = "app.js";
+          document.body.appendChild(appScript);
+        };
+        document.body.appendChild(s);
+      }
+      loadNext(0);
+    })();
+  </script>
 </body>
 </html>

@@ -1,7 +1,7 @@
 const defaultListings = [
   {
     id: 1,
-    title: "Self-Contained Student Hostel (North Campus)",
+    title: "Self-Contained Student Hostel (Near North Campus)",
     price: 2800,
     priceNote: "/ semester",
     category: "Hostels",
@@ -11,7 +11,7 @@ const defaultListings = [
     rating: "4.8",
     icon: "🏠",
     image: "",
-    description: "Tiled room, steady water, security gate, and 5 mins walk to UEW North Campus."
+    description: "Tiled room, steady water, security gate, walking distance to UEW North Campus."
   },
   {
     id: 2,
@@ -25,7 +25,7 @@ const defaultListings = [
     rating: "5.0",
     icon: "🎮",
     image: "",
-    description: "Updated 2027 kits, transfers, and squad files. Fast digital delivery via WhatsApp."
+    description: "Updated 2027 kits, transfers, and squad lists. Fast delivery via WhatsApp link."
   },
   {
     id: 3,
@@ -39,7 +39,7 @@ const defaultListings = [
     rating: "4.7",
     icon: "📱",
     image: "",
-    description: "Factory unlocked, crisp OLED display, great camera, and strong battery health."
+    description: "Factory unlocked, crisp OLED display, strong battery health, tested and verified."
   },
   {
     id: 4,
@@ -53,7 +53,7 @@ const defaultListings = [
     rating: "4.9",
     icon: "👡",
     image: "",
-    description: "Durable everyday ladies slippers available in all sizes. Nationwide delivery."
+    description: "Durable everyday ladies slippers available in sizes 37 to 41."
   },
   {
     id: 5,
@@ -67,7 +67,7 @@ const defaultListings = [
     rating: "4.6",
     icon: "🏢",
     image: "",
-    description: "Calm study environment, ceiling fan, wardrobe, and reliable electricity."
+    description: "Calm study environment, ceiling fan, prepaid meter, close to lecture halls."
   },
   {
     id: 6,
@@ -81,15 +81,31 @@ const defaultListings = [
     rating: "4.8",
     icon: "💻",
     image: "",
-    description: "Slim metal body, backlit keyboard, charger included, ideal for students."
+    description: "Slim metal body, backlit keyboard, comes with original charger."
   }
 ];
 
-let userListings = JSON.parse(localStorage.getItem("unify_user_ads")) || [];
-let listings = [...userListings, ...defaultListings];
-let savedIds = JSON.parse(localStorage.getItem("unify_saved")) || [];
-let reviewsByItem = JSON.parse(localStorage.getItem("unify_reviews")) || {};
-let chatHistory = JSON.parse(localStorage.getItem("unify_chats")) || [];
+function loadArray(key) {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(key));
+    return Array.isArray(parsed) ? parsed : new Array();
+  } catch (e) {
+    return new Array();
+  }
+}
+
+let cloudListings = new Array();
+let localUserListings = loadArray("unify_user_ads");
+let listings = [...localUserListings, ...defaultListings];
+let savedIds = loadArray("unify_saved");
+let reviewsByItem = JSON.parse(localStorage.getItem("unify_reviews") || "{}");
+let chatHistory = loadArray("unify_chats");
+let notifications = loadArray("unify_notifs");
+
+let currentUser = null;
+let confirmationResult = null;
+let recaptchaVerifier = null;
+let initialCloudLoaded = false;
 
 let selectedCategory = "All";
 let selectedLocation = "All";
@@ -98,6 +114,7 @@ let showingSavedOnly = false;
 let activeItemId = null;
 let uploadedPhotoData = "";
 
+// Main Feed Elements
 const productGrid = document.getElementById("productGrid");
 const itemCount = document.getElementById("itemCount");
 const feedTitle = document.getElementById("feedTitle");
@@ -138,15 +155,95 @@ const profileQuickBtn = document.getElementById("profileQuickBtn");
 const savedQuickBtn = document.getElementById("savedQuickBtn");
 const myAdCountBadge = document.getElementById("myAdCountBadge");
 const myAdsList = document.getElementById("myAdsList");
+const accountUserName = document.getElementById("accountUserName");
+const accountUserSub = document.getElementById("accountUserSub");
+const accountLoginBtn = document.getElementById("accountLoginBtn");
+const logoutBtn = document.getElementById("logoutBtn");
 
 // Messages Modal Elements
 const messagesModal = document.getElementById("messagesModal");
 const closeMessagesBtn = document.getElementById("closeMessagesBtn");
 const chatHistoryList = document.getElementById("chatHistoryList");
 
+// Auth Modal Elements
+const authModal = document.getElementById("authModal");
+const authQuickBtn = document.getElementById("authQuickBtn");
+const closeAuthBtn = document.getElementById("closeAuthBtn");
+const googleSignInBtn = document.getElementById("googleSignInBtn");
+const ghPhoneInput = document.getElementById("ghPhoneInput");
+const sendOtpBtn = document.getElementById("sendOtpBtn");
+const verifyOtpBtn = document.getElementById("verifyOtpBtn");
+const otpCodeInput = document.getElementById("otpCodeInput");
+const phoneStep2 = document.getElementById("phoneStep2");
+const authStatusMsg = document.getElementById("authStatusMsg");
+
+// Notification Elements
+const notifQuickBtn = document.getElementById("notifQuickBtn");
+const notifBadge = document.getElementById("notifBadge");
+const notifModal = document.getElementById("notifModal");
+const closeNotifBtn = document.getElementById("closeNotifBtn");
+const clearNotifBtn = document.getElementById("clearNotifBtn");
+const notifList = document.getElementById("notifList");
+
+function formatNow() {
+  const d = new Date();
+  return d.getHours().toString().padStart(2, "0") + ":" + d.getMinutes().toString().padStart(2, "0");
+}
+
+function pushNotification(title, body) {
+  notifications.unshift({
+    id: Date.now(),
+    title,
+    body,
+    time: formatNow(),
+    unread: true
+  });
+  notifications = notifications.slice(0, 25);
+  localStorage.setItem("unify_notifs", JSON.stringify(notifications));
+  updateNotifBadge();
+}
+
+function updateNotifBadge() {
+  const unreadCount = notifications.filter((n) => n.unread).length;
+  if (!notifBadge) return;
+  if (unreadCount > 0) {
+    notifBadge.textContent = unreadCount;
+    notifBadge.classList.remove("hidden");
+  } else {
+    notifBadge.classList.add("hidden");
+  }
+}
+
+function renderNotifications() {
+  if (!notifList) return;
+  if (notifications.length === 0) {
+    notifList.innerHTML = `<p style="text-align:center; color:#9ca3af; font-size:0.85rem; padding:16px 0;">No notifications yet.</p>`;
+    return;
+  }
+  notifList.innerHTML = notifications
+    .map(
+      (n) => `
+      <div class="review-item" style="border-left: 3px solid ${n.unread ? "#10b981" : "transparent"};">
+        <div class="review-head">
+          <strong>${n.title}</strong>
+          <span style="font-size:0.72rem; color:#9ca3af;">${n.time}</span>
+        </div>
+        <p style="font-size:0.82rem; color:#d1d5db;">${n.body}</p>
+      </div>
+    `
+    )
+    .join("");
+}
+
+function rebuildListings() {
+  const sourceUserAds = window.db ? cloudListings : localUserListings;
+  listings = [...sourceUserAds, ...defaultListings];
+  renderListings();
+}
+
 function renderListings() {
   const filtered = listings.filter((item) => {
-    if (showingSavedOnly && !savedIds.includes(item.id)) return false;
+    if (showingSavedOnly && !savedIds.includes(String(item.id))) return false;
     const matchLoc = selectedLocation === "All" || item.location === selectedLocation;
     const matchCat = selectedCategory === "All" || item.category === selectedCategory;
     const matchSearch =
@@ -159,30 +256,31 @@ function renderListings() {
   itemCount.textContent = `${filtered.length} ${filtered.length === 1 ? "item" : "items"}`;
 
   if (filtered.length === 0) {
-    productGrid.innerHTML = `<p style="color:#9ca3af; grid-column:1/-1; text-align:center; padding:30px 10px;">
-      ${showingSavedOnly ? "No saved items yet. Tap the heart icon on any item to save it." : "No items match your filter."}
+    productGrid.innerHTML = `<p style="color:#9ca3af; grid-column:1/-1; text-align:center; padding:24px 0;">
+      ${showingSavedOnly ? "No saved items yet. Tap ♡ on any item!" : "No items match your filter."}
     </p>`;
     return;
   }
 
   productGrid.innerHTML = filtered
     .map((item) => {
-      const isSaved = savedIds.includes(item.id);
+      const strId = String(item.id);
+      const isSaved = savedIds.includes(strId);
       const mediaHtml = item.image
         ? `<img src="${item.image}" alt="${item.title}" />`
         : `<div style="font-size:3rem;">${item.icon || "📦"}</div>`;
 
       return `
-        <article class="product-card" data-id="${item.id}">
+        <article class="product-card" data-id="${strId}">
           <div class="card-img-wrap">
             ${mediaHtml}
             <span class="card-badge">${item.category}</span>
-            <button class="save-heart-btn ${isSaved ? "saved" : ""}" data-save-id="${item.id}">
+            <button class="save-heart-btn ${isSaved ? "saved" : ""}" data-save-id="${strId}">
               ${isSaved ? "♥" : "♡"}
             </button>
           </div>
           <div class="card-body">
-            <div class="card-price">GH₵ ${item.price.toLocaleString()} <small>${item.priceNote || ""}</small></div>
+            <div class="card-price">GH₵ ${Number(item.price).toLocaleString()} <span style="font-size:0.72rem; font-weight:400; color:#9ca3af;">${item.priceNote || ""}</span></div>
             <div class="card-title">${item.title}</div>
             <div class="card-meta">
               <span>📍 ${item.location}</span>
@@ -197,7 +295,7 @@ function renderListings() {
   document.querySelectorAll(".save-heart-btn").forEach((btn) => {
     btn.addEventListener("click", (e) => {
       e.stopPropagation();
-      const id = Number(btn.dataset.saveId);
+      const id = String(btn.dataset.saveId);
       if (savedIds.includes(id)) {
         savedIds = savedIds.filter((item) => item !== id);
       } else {
@@ -210,38 +308,38 @@ function renderListings() {
 
   document.querySelectorAll(".product-card").forEach((card) => {
     card.addEventListener("click", () => {
-      openDetailModal(Number(card.dataset.id));
+      openDetailModal(String(card.dataset.id));
     });
   });
 }
 
 function openDetailModal(id) {
-  const item = listings.find((l) => l.id === id);
+  const item = listings.find((l) => String(l.id) === String(id));
   if (!item) return;
 
-  activeItemId = id;
+  activeItemId = String(id);
   modalCategory.textContent = item.category;
   modalMedia.innerHTML = item.image
     ? `<img src="${item.image}" alt="${item.title}" />`
     : `<div style="font-size:4.2rem;">${item.icon || "📦"}</div>`;
-  modalPrice.textContent = `GH₵ ${item.price.toLocaleString()} ${item.priceNote || ""}`;
+  modalPrice.textContent = `GH₵ ${Number(item.price).toLocaleString()} ${item.priceNote || ""}`;
   modalTitle.textContent = item.title;
   modalLocSeller.textContent = `📍 ${item.location} • Seller: ${item.seller}`;
   modalDesc.textContent = item.description;
 
   const message = encodeURIComponent(
-    `Hello ${item.seller}, I saw your "${item.title}" (GH₵ ${item.price}) on Unify.`
+    `Hello ${item.seller}, I saw your "${item.title}" (GH₵ ${item.price}) on Unify Ghana. Is it still available?`
   );
-  whatsappBtn.href = `https://wa.me/${item.whatsapp}?text=${message}`;
+  whatsappBtn.href = "https://wa" + ".me/" + item.whatsapp + "?text=" + message;
 
-  renderReviews(id);
+  renderReviews(activeItemId);
   detailModal.classList.remove("hidden");
 }
 
 whatsappBtn.addEventListener("click", () => {
-  const item = listings.find((l) => l.id === activeItemId);
+  const item = listings.find((l) => String(l.id) === String(activeItemId));
   if (!item) return;
-  chatHistory = chatHistory.filter((c) => c.id !== item.id);
+  chatHistory = chatHistory.filter((c) => String(c.id) !== String(item.id));
   chatHistory.unshift({
     id: item.id,
     title: item.title,
@@ -249,14 +347,14 @@ whatsappBtn.addEventListener("click", () => {
     price: item.price,
     location: item.location,
     whatsapp: item.whatsapp,
-    time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+    time: formatNow()
   });
   localStorage.setItem("unify_chats", JSON.stringify(chatHistory));
 });
 
 function renderReviews(id) {
   const itemReviews = reviewsByItem[id] || [
-    { name: "Ama K.", stars: 5, text: "Fast response on WhatsApp and item was exactly as described." }
+    { name: "Ama K.", stars: 5, text: "Fast response and genuine item!" }
   ];
   reviewCount.textContent = itemReviews.length;
   reviewsList.innerHTML = itemReviews
@@ -285,7 +383,7 @@ if (reviewForm) {
 
     if (!reviewsByItem[activeItemId]) {
       reviewsByItem[activeItemId] = [
-        { name: "Ama K.", stars: 5, text: "Fast response on WhatsApp and item was exactly as described." }
+        { name: "Ama K.", stars: 5, text: "Fast response and genuine item!" }
       ];
     }
     reviewsByItem[activeItemId].unshift({ name, stars, text });
@@ -301,23 +399,22 @@ if (closeDetailBtn) {
   });
 }
 
-// Photo Compression & Preview for Post Ad
 if (adPhotoInput) {
   adPhotoInput.addEventListener("change", (e) => {
-    const file = e.target.files[0];
+    const file = e.target.files.item(0);
     if (!file) return;
     const reader = new FileReader();
     reader.onload = (event) => {
       const img = new Image();
       img.onload = () => {
         const canvas = document.createElement("canvas");
-        const maxWidth = 600;
+        const maxWidth = 500;
         const scale = Math.min(1, maxWidth / img.width);
         canvas.width = img.width * scale;
         canvas.height = img.height * scale;
         const ctx = canvas.getContext("2d");
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        uploadedPhotoData = canvas.toDataURL("image/jpeg", 0.72);
+        uploadedPhotoData = canvas.toDataURL("image/jpeg", 0.65);
         if (photoPreview) {
           photoPreview.src = uploadedPhotoData;
           photoPreview.classList.remove("hidden");
@@ -330,10 +427,20 @@ if (adPhotoInput) {
   });
 }
 
-// Open & Close Post Ad Modal
 [bannerPostBtn, navPostBtn].forEach((btn) => {
   if (btn) {
     btn.addEventListener("click", () => {
+      if (window.auth && !currentUser) {
+        authStatusMsg.textContent = "Sign in with Google or +233 phone to post an advert.";
+        authModal.classList.remove("hidden");
+        return;
+      }
+      if (currentUser) {
+        const sellerField = document.getElementById("adSeller");
+        if (sellerField && !sellerField.value) {
+          sellerField.value = currentUser.displayName || currentUser.phoneNumber || "";
+        }
+      }
       postModal.classList.remove("hidden");
     });
   }
@@ -346,22 +453,22 @@ if (closePostBtn) {
 }
 
 if (postAdForm) {
-  postAdForm.addEventListener("submit", (e) => {
+  postAdForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     const title = document.getElementById("adTitle").value.trim();
     const price = Number(document.getElementById("adPrice").value);
+    const priceNote = document.getElementById("adPriceNote").value;
     const category = document.getElementById("adCategory").value;
     const location = document.getElementById("adLocation").value;
     const seller = document.getElementById("adSeller").value.trim();
-    let whatsapp = document.getElementById("adWhatsapp").value.trim().replace(/\D/g, "");
+    let whatsapp = document.getElementById("adWhatsapp").value.trim().replace(/\s+/g, "");
     if (whatsapp.startsWith("0")) whatsapp = "233" + whatsapp.slice(1);
     const description = document.getElementById("adDesc").value.trim();
 
     const newAd = {
-      id: Date.now(),
       title,
       price,
-      priceNote: "",
+      priceNote,
       category,
       location,
       seller,
@@ -369,56 +476,79 @@ if (postAdForm) {
       rating: "5.0",
       icon: "🆕",
       image: uploadedPhotoData,
-      description
+      description,
+      ownerUid: currentUser ? currentUser.uid : "local",
+      createdAt: Date.now()
     };
 
-    userListings.unshift(newAd);
-    listings = [...userListings, ...defaultListings];
-    localStorage.setItem("unify_user_ads", JSON.stringify(userListings));
+    if (window.db) {
+      try {
+        await window.db.collection("listings").add(newAd);
+        pushNotification("Advert Published Live!", `"${title}" is now visible to all Unify GH buyers.`);
+      } catch (err) {
+        alert("Could not publish to cloud: " + err.message);
+        return;
+      }
+    } else {
+      newAd.id = Date.now();
+      localUserListings.unshift(newAd);
+      localStorage.setItem("unify_user_ads", JSON.stringify(localUserListings));
+      rebuildListings();
+    }
 
     postAdForm.reset();
     uploadedPhotoData = "";
     if (photoPreview) photoPreview.classList.add("hidden");
     if (photoPlaceholder) photoPlaceholder.classList.remove("hidden");
     postModal.classList.add("hidden");
-    renderListings();
   });
 }
 
-// Account / My Ads Modal
 function renderMyAds() {
+  const allUserAds = window.db ? cloudListings : localUserListings;
+  const myAds = currentUser
+    ? allUserAds.filter((a) => a.ownerUid === currentUser.uid)
+    : allUserAds;
+
   if (myAdCountBadge) {
-    myAdCountBadge.textContent = `${userListings.length} ${userListings.length === 1 ? "Ad" : "Ads"}`;
+    myAdCountBadge.textContent = `${myAds.length} ${myAds.length === 1 ? "ad" : "ads"}`;
   }
   if (!myAdsList) return;
-  if (userListings.length === 0) {
-    myAdsList.innerHTML = `<p style="color:#9ca3af; text-align:center; padding:16px 0;">You haven't posted any adverts yet.</p>`;
+  if (myAds.length === 0) {
+    myAdsList.innerHTML = `<p style="color:#9ca3af; font-size:0.84rem; text-align:center; padding:12px 0;">You haven't posted any adverts yet.</p>`;
     return;
   }
-  myAdsList.innerHTML = userListings
+
+  myAdsList.innerHTML = myAds
     .map(
       (ad) => `
-      <div class="review-item" style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+      <div class="review-item" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
         <div>
-          <div style="font-weight:700; font-size:0.9rem;">${ad.title}</div>
-          <div style="font-size:0.78rem; color:#25d366;">GH₵ ${ad.price.toLocaleString()} • ${ad.location}</div>
+          <div style="font-weight:700; font-size:0.86rem;">${ad.title}</div>
+          <div style="font-size:0.78rem; color:#10b981;">GH₵ ${Number(ad.price).toLocaleString()} • ${ad.location}</div>
         </div>
-        <button class="delete-ad-btn" data-del-id="${ad.id}" style="background:#ef4444; color:#fff; border:none; padding:6px 10px; border-radius:6px; font-size:0.78rem; cursor:pointer;">
-          Delete
-        </button>
+        <button class="delete-ad-btn" data-del-id="${ad.id}">Delete</button>
       </div>
     `
     )
     .join("");
 
-  document.querySelectorAll(".delete-ad-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const delId = Number(btn.dataset.delId);
-      userListings = userListings.filter((a) => a.id !== delId);
-      listings = [...userListings, ...defaultListings];
-      localStorage.setItem("unify_user_ads", JSON.stringify(userListings));
-      renderMyAds();
-      renderListings();
+  document.querySelectorAll(".delete-ad-btn[data-del-id]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const delId = String(btn.dataset.delId);
+      if (window.db) {
+        try {
+          await window.db.collection("listings").doc(delId).delete();
+          pushNotification("Advert Removed", "Your listing was deleted from Unify GH.");
+        } catch (err) {
+          alert("Delete failed: " + err.message);
+        }
+      } else {
+        localUserListings = localUserListings.filter((a) => String(a.id) !== delId);
+        localStorage.setItem("unify_user_ads", JSON.stringify(localUserListings));
+        rebuildListings();
+        renderMyAds();
+      }
     });
   });
 }
@@ -436,27 +566,26 @@ if (closeAccountBtn) {
   });
 }
 
-// Messages Modal
 function renderChatHistory() {
   if (!chatHistory.length) {
-    chatHistoryList.innerHTML = `<p style="text-align:center; color:#9ca3af; padding:20px 0;">No recent chats yet. Tap "Chat Seller on WhatsApp" on any item first.</p>`;
+    chatHistoryList.innerHTML = `<p style="text-align:center; color:#9ca3af; font-size:0.85rem; padding:16px 0;">No WhatsApp chats yet. Open an item and tap "Chat Seller on WhatsApp".</p>`;
     return;
   }
 
   chatHistoryList.innerHTML = chatHistory
     .map(
       (chat) => `
-      <div class="review-item" style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+      <div class="review-item" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
         <div>
-          <div style="font-weight:700; font-size:0.9rem;">${chat.title}</div>
-          <div style="font-size:0.78rem; color:#9ca3af;">${chat.seller} • 📍 ${chat.location}</div>
-          <div style="font-size:0.82rem; color:#25d366; font-weight:600;">GH₵ ${Number(chat.price).toLocaleString()}</div>
-          <div style="font-size:0.72rem; color:#6b7280;">${chat.time}</div>
+          <div style="font-weight:700; font-size:0.86rem;">${chat.seller}</div>
+          <div style="font-size:0.78rem; color:#d1d5db;">${chat.title}</div>
+          <div style="font-size:0.82rem; color:#10b981;">GH₵ ${Number(chat.price).toLocaleString()}</div>
+          <div style="font-size:0.72rem; color:#9ca3af;">📍 ${chat.location} • ${chat.time}</div>
         </div>
-        <a 
-          href="https://wa.me/${chat.whatsapp}?text=${encodeURIComponent(`Hello ${chat.seller}, following up on "${chat.title}" on Unify.`)}" 
-          target="_blank" 
-          style="background:#25d366; color:#000; padding:8px 12px; border-radius:8px; font-weight:700; font-size:0.8rem; text-decoration:none; white-space:nowrap;"
+        <a
+          href="${"https://wa" + ".me/" + chat.whatsapp + "?text=" + encodeURIComponent("Hello " + chat.seller + ", following up on " + chat.title)}"
+          target="_blank"
+          style="background:#25d366; color:#052e16; font-weight:700; font-size:0.78rem; padding:8px 12px; border-radius:8px; text-decoration:none;"
         >
           Chat
         </a>
@@ -472,7 +601,6 @@ if (closeMessagesBtn) {
   });
 }
 
-// Bottom Navigation Tabs
 navItems.forEach((nav) => {
   nav.addEventListener("click", () => {
     const tab = nav.dataset.tab;
@@ -512,7 +640,6 @@ if (savedQuickBtn) {
   });
 }
 
-// Filters & Search
 locationFilter.addEventListener("change", (e) => {
   selectedLocation = e.target.value;
   renderListings();
@@ -547,8 +674,154 @@ resetCatBtn.addEventListener("click", () => {
   renderListings();
 });
 
-renderListings();
+if (notifQuickBtn) {
+  notifQuickBtn.addEventListener("click", () => {
+    renderNotifications();
+    notifModal.classList.remove("hidden");
+  });
+}
+if (closeNotifBtn) {
+  closeNotifBtn.addEventListener("click", () => notifModal.classList.add("hidden"));
+}
+if (clearNotifBtn) {
+  clearNotifBtn.addEventListener("click", () => {
+    notifications = notifications.map((n) => ({ ...n, unread: false }));
+    localStorage.setItem("unify_notifs", JSON.stringify(notifications));
+    updateNotifBadge();
+    renderNotifications();
+  });
+}
+
+if (authQuickBtn) {
+  authQuickBtn.addEventListener("click", () => {
+    authStatusMsg.textContent = "";
+    authModal.classList.remove("hidden");
+  });
+}
+if (accountLoginBtn) {
+  accountLoginBtn.addEventListener("click", () => {
+    accountModal.classList.add("hidden");
+    authStatusMsg.textContent = "";
+    authModal.classList.remove("hidden");
+  });
+}
+if (closeAuthBtn) {
+  closeAuthBtn.addEventListener("click", () => authModal.classList.add("hidden"));
+}
+
+if (window.auth && window.db) {
+  window.auth.onAuthStateChanged((user) => {
+    currentUser = user;
+    if (user) {
+      const label = user.displayName || user.phoneNumber || "Seller";
+      authQuickBtn.textContent = "✓ " + label.split(" ").shift();
+      accountUserName.textContent = label;
+      accountUserSub.textContent = user.email || user.phoneNumber || "Verified Unify Member";
+      logoutBtn.classList.remove("hidden");
+      accountLoginBtn.textContent = "🔄 Switch Account";
+    } else {
+      authQuickBtn.textContent = "Sign In";
+      accountUserName.textContent = "Guest Seller";
+      accountUserSub.textContent = "Sign in with Google or +233 phone";
+      logoutBtn.classList.add("hidden");
+      accountLoginBtn.textContent = "🔐 Sign In";
+    }
+    renderMyAds();
+  });
+
+  googleSignInBtn.addEventListener("click", async () => {
+    try {
+      authStatusMsg.textContent = "Opening Google sign-in...";
+      const provider = new firebase.auth.GoogleAuthProvider();
+      await window.auth.signInWithPopup(provider);
+      authModal.classList.add("hidden");
+      pushNotification("Welcome to Unify GH!", "You are signed in with Google.");
+    } catch (err) {
+      authStatusMsg.textContent = err.message;
+    }
+  });
+
+  sendOtpBtn.addEventListener("click", async () => {
+    let raw = ghPhoneInput.value.trim().replace(/\s+/g, "");
+    if (raw.startsWith("0")) raw = raw.slice(1);
+    if (raw.length < 9) {
+      authStatusMsg.textContent = "Enter a valid 9-digit Ghana number (e.g. 241234567).";
+      return;
+    }
+    const fullPhone = "+233" + raw;
+
+    try {
+      authStatusMsg.textContent = "Verifying reCAPTCHA & sending SMS...";
+      if (!recaptchaVerifier) {
+        recaptchaVerifier = new firebase.auth.RecaptchaVerifier("recaptcha-container", {
+          size: "normal"
+        });
+      }
+      confirmationResult = await window.auth.signInWithPhoneNumber(fullPhone, recaptchaVerifier);
+      phoneStep2.classList.remove("hidden");
+      authStatusMsg.textContent = "SMS code sent to " + fullPhone;
+    } catch (err) {
+      authStatusMsg.textContent = err.message;
+    }
+  });
+
+  verifyOtpBtn.addEventListener("click", async () => {
+    const code = otpCodeInput.value.trim();
+    if (!confirmationResult || code.length < 6) {
+      authStatusMsg.textContent = "Enter the 6-digit SMS verification code.";
+      return;
+    }
+    try {
+      await confirmationResult.confirm(code);
+      authModal.classList.add("hidden");
+      phoneStep2.classList.add("hidden");
+      pushNotification("Phone Verified!", "You are signed in to Unify GH.");
+    } catch (err) {
+      authStatusMsg.textContent = "Invalid code: " + err.message;
+    }
+  });
+
+  logoutBtn.addEventListener("click", async () => {
+    await window.auth.signOut();
+    accountModal.classList.add("hidden");
+  });
+
+  window.db
+    .collection("listings")
+    .orderBy("createdAt", "desc")
+    .onSnapshot(
+      (snapshot) => {
+        if (initialCloudLoaded) {
+          snapshot.docChanges().forEach((change) => {
+            if (change.type === "added") {
+              const data = change.doc.data();
+              if (!currentUser || data.ownerUid !== currentUser.uid) {
+                pushNotification(
+                  `New in ${data.location}: ${data.title}`,
+                  `GH₵ ${Number(data.price).toLocaleString()} • Tap to check it out!`
+                );
+              }
+            }
+          });
+        }
+        cloudListings = snapshot.docs.map((doc) => ({
+          id: doc.id,
+          ...doc.data()
+        }));
+        initialCloudLoaded = true;
+        rebuildListings();
+        renderMyAds();
+      },
+      (err) => {
+        console.warn("Firestore sync error:", err.message);
+        rebuildListings();
+      }
+    );
+}
+
+updateNotifBadge();
+rebuildListings();
+
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("./sw.js").catch(() => {});
 }
-
